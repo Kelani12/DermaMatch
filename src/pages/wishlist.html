@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Wishlist - DermaMatch</title>
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <style>
+    .wishlist-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: var(--space-xl);
+    }
+    .wishlist-card {
+      background: white;
+      border: 1px solid var(--warm-ivory);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.2s, box-shadow 0.2s;
+      position: relative;
+    }
+    .wishlist-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+    }
+    .wishlist-card img {
+      width: 100%; height: 200px; object-fit: cover;
+    }
+    .wishlist-card-body {
+      padding: var(--space-lg);
+    }
+    .remove-btn {
+      position: absolute; top: 10px; right: 10px;
+      width: 32px; height: 32px;
+      background: white; border: 1px solid #ffcccc;
+      color: #c62828; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 1rem;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      transition: background 0.2s;
+    }
+    .remove-btn:hover { background: #fde8e8; }
+    .add-cart-btn {
+      width: 100%; margin-top: var(--space-md);
+    }
+    .feedback-toast {
+      position: fixed; top: 80px; right: 20px;
+      background: var(--sage-green); color: white;
+      padding: 1rem 1.5rem; border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      display: none; z-index: 9999;
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="container navbar-container">
+      <a href="/" class="navbar-logo">🌿 DermaMatch</a>
+      <ul class="navbar-menu">
+        <li><a href="/" class="navbar-link">Home</a></li>
+        <li><a href="/src/pages/products.html" class="navbar-link">Products</a></li>
+        <li><a href="/src/pages/routine-builder.html" class="navbar-link">Build Routine</a></li>
+        <li>
+          <a href="/src/pages/cart.html" class="navbar-link" style="position:relative;">
+            🛒 Cart
+            <span id="cart-badge" style="position:absolute;top:-8px;right:-12px;background:var(--dusty-rose);color:white;border-radius:50%;width:20px;height:20px;font-size:11px;display:none;align-items:center;justify-content:center;font-weight:bold;"></span>
+          </a>
+        </li>
+        <li><a href="#" class="navbar-link" id="authLink">Sign In</a></li>
+        <li style="display:none;"><a href="/src/pages/admin.html" class="navbar-link">Admin</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <section class="hero" style="padding:var(--space-2xl) 0;">
+    <div class="container">
+      <h1 class="hero-title">My Wishlist</h1>
+      <p class="hero-subtitle" id="wishlistSubtitle">Your saved products</p>
+    </div>
+  </section>
+
+  <div class="feedback-toast" id="toast"></div>
+
+  <section class="section">
+    <div class="container">
+      
+      <div class="wishlist-grid" id="wishlist-grid"></div>
+
+      <div id="empty-wishlist" style="display:none;text-align:center;padding:var(--space-3xl);">
+        <div style="font-size:4rem;margin-bottom:var(--space-lg);">💚</div>
+        <h3 style="margin-bottom:var(--space-md);">Your wishlist is empty</h3>
+        <p style="color:var(--charcoal-light);margin-bottom:var(--space-xl);">
+          Save products you love to keep track of them!
+        </p>
+        <a href="/src/pages/products.html" class="btn btn-large">Browse Products</a>
+      </div>
+
+    </div>
+  </section>
+
+<script type="module">
+  import { initializeAuth, getCurrentUser } from '../js/auth.js';
+  import { getWishlist, removeFromWishlist } from '../js/wishlist-manager.js';
+  import { addToCart } from '../js/cart-manager.js';
+  import { initializeNavigation } from '../js/navigation.js';
+
+  let authReady = false;
+
+  document.addEventListener('DOMContentLoaded', async () => {
+    console.log('❤️ Wishlist page loading...');
+    
+    // Initialize navigation (this initializes auth)
+    initializeNavigation();
+    
+    // Wait for auth to be ready
+    await waitForAuth();
+
+    updateCartBadge();
+    await renderWishlist();
+  });
+
+  // ═══════════════════════════════════════════════════════════════
+  // WAIT FOR AUTH
+  // ═══════════════════════════════════════════════════════════════
+
+  function waitForAuth() {
+    return new Promise((resolve) => {
+      console.log('⏳ Waiting for auth...');
+      
+      let checkCount = 0;
+      const maxChecks = 50; // 5 seconds max
+      
+      const checkAuth = setInterval(() => {
+        checkCount++;
+        const user = getCurrentUser();
+        
+        console.log(`  Check ${checkCount}: ${user ? '✅ ' + user.email : '❌ null'}`);
+        
+        if (user !== undefined && user !== null) {
+          clearInterval(checkAuth);
+          authReady = true;
+          console.log('✅ Auth ready');
+          resolve();
+        } else if (checkCount >= maxChecks) {
+          clearInterval(checkAuth);
+          authReady = true;
+          console.log('⚠️ Auth timeout - proceeding anyway');
+          resolve();
+        }
+      }, 100);
+    });
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  // RENDER WISHLIST
+  // ═══════════════════════════════════════════════════════════════
+
+  async function renderWishlist() {
+    console.log('📋 Rendering wishlist...');
+    const user = getCurrentUser();
+    console.log('  Current user:', user ? user.email : 'null');
+    
+    try {
+      const wishlist = await getWishlist();
+      console.log(`  Got ${wishlist.length} items`);
+      
+      const gridEl = document.getElementById('wishlist-grid');
+      const emptyEl = document.getElementById('empty-wishlist');
+      const subtitle = document.getElementById('wishlistSubtitle');
+
+      if (!wishlist || wishlist.length === 0) {
+        console.log('  Showing empty state');
+        gridEl.style.display = 'none';
+        emptyEl.style.display = 'block';
+        subtitle.textContent = 'No saved products yet';
+        return;
+      }
+
+      console.log(`  Displaying ${wishlist.length} items`);
+      subtitle.textContent = `${wishlist.length} saved product${wishlist.length !== 1 ? 's' : ''}`;
+      emptyEl.style.display = 'none';
+      gridEl.style.display = 'grid';
+
+      gridEl.innerHTML = wishlist.map((item) => {
+        const price = parseFloat(item.price) || 0;
+        const img = item.imageUrl || 'https://via.placeholder.com/400x200/A8C3B0/FFFFFF?text=Product';
+        return `
+          <div class="wishlist-card">
+            <button class="remove-btn" data-product-id="${item.id}" title="Remove from wishlist">✕</button>
+            <img src="${img}" alt="${item.name}"
+                 onerror="this.src='https://via.placeholder.com/400x200/A8C3B0/FFFFFF?text=Product'"
+                 onclick="window.location.href='/src/pages/product-detail.html?id=${item.id}'"
+                 style="cursor:pointer;">
+            <div class="wishlist-card-body">
+              <div style="font-size:0.8rem;color:var(--charcoal-light);text-transform:uppercase;margin-bottom:4px;">${item.brand || ''}</div>
+              <h3 style="margin-bottom:var(--space-sm);font-size:var(--font-body);cursor:pointer;"
+                  onclick="window.location.href='/src/pages/product-detail.html?id=${item.id}'">${item.name}</h3>
+              <div style="font-size:1.2rem;font-weight:700;color:var(--sage-green);margin-bottom:var(--space-md);">
+                R ${price.toFixed(2)}
+              </div>
+              <div style="display:flex; gap:var(--space-sm);">
+                <button class="btn btn-outline btn-small" style="flex:1;"
+                        onclick="window.location.href='/src/pages/product-detail.html?id=${item.id}'">
+                  View
+                </button>
+                <button class="btn btn-small add-cart-btn" style="flex:2;" data-product-id="${item.id}">
+                  🛒 Add to Cart
+                </button>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+
+      attachEventListeners();
+      
+    } catch (error) {
+      console.error('❌ Error rendering wishlist:', error);
+      showToast('Error loading wishlist', '#c62828');
+    }
+  }
+
+  function attachEventListeners() {
+    document.querySelectorAll('.remove-btn').forEach(btn => {
+      btn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        const productId = btn.getAttribute('data-product-id');
+        await handleRemoveFromWishlist(productId);
+      });
+    });
+
+    document.querySelectorAll('.add-cart-btn').forEach(btn => {
+      btn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        const productId = btn.getAttribute('data-product-id');
+        await handleAddToCart(productId);
+      });
+    });
+  }
+
+  async function handleRemoveFromWishlist(productId) {
+    try {
+      const wishlist = await getWishlist();
+      const item = wishlist.find(i => String(i.id) === String(productId));
+      
+      await removeFromWishlist(productId);
+      
+      showToast(`Removed ${item?.name || 'item'} from wishlist`, '#c62828');
+      await renderWishlist();
+    } catch (error) {
+      console.error('❌ Error removing from wishlist:', error);
+      showToast('Error removing item', '#c62828');
+    }
+  }
+
+  async function handleAddToCart(productId) {
+    try {
+      const wishlist = await getWishlist();
+      const item = wishlist.find(i => String(i.id) === String(productId));
+      
+      if (!item) return;
+
+      const result = addToCart(item);
+      
+      if (result.success) {
+        updateCartBadge();
+        showToast(`✓ ${item.name} added to cart!`);
+      }
+    } catch (error) {
+      console.error('❌ Error adding to cart:', error);
+      showToast('Error adding to cart', '#c62828');
+    }
+  }
+
+  function updateCartBadge() {
+    const cart = JSON.parse(localStorage.getItem('dermamatch_cart') || '[]');
+    const total = cart.reduce((s, i) => s + (parseInt(i.quantity) || 1), 0);
+    const badge = document.getElementById('cart-badge');
+    if (badge) {
+      badge.textContent = total;
+      badge.style.display = total > 0 ? 'flex' : 'none';
+    }
+  }
+
+  function showToast(msg, color) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.background = color || 'var(--sage-green)';
+    t.style.display = 'block';
+    setTimeout(() => { t.style.display = 'none'; }, 3000);
+  }
+
+  window.renderWishlist = renderWishlist;
+</script>
+
+</body>
+</html>

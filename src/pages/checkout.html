@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout - DermaMatch</title>
+  
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/components.css">
+  
+  <!-- Leaflet CSS (OpenStreetMap) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.css" />
+  
+  <!-- Leaflet JavaScript -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.js"></script>
+</head>
+<body>
+  
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="container navbar-container">
+      <a href="/" class="navbar-logo">🌿 DermaMatch</a>
+      
+      <ul class="navbar-menu">
+        <li><a href="/" class="navbar-link">Home</a></li>
+        <li><a href="/src/pages/cart.html" class="navbar-link">← Back to Cart</a></li>
+        <li>
+          <a href="/src/pages/cart.html" class="navbar-link" style="position: relative;">
+            🛒 Cart
+            <span id="cart-badge" style="position: absolute; top: -8px; right: -12px; background: var(--dusty-rose); color: white; border-radius: 50%; width: 20px; height: 20px; font-size: 11px; display: none; align-items: center; justify-content: center; font-weight: bold;"></span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Checkout Section -->
+  <section class="section">
+    <div class="container">
+      
+      <h1 class="text-center mb-xl">Checkout</h1>
+      
+      <div style="display: grid; grid-template-columns: 2fr 1fr; gap: var(--space-2xl);">
+        
+        <!-- Checkout Form -->
+        <div>
+          
+          <!-- Customer Information -->
+          <div class="card" style="margin-bottom: var(--space-xl);">
+            <h3 class="mb-lg">1. Customer Information</h3>
+            
+            <form id="checkoutForm">
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md);">
+                <div class="form-group">
+                  <label class="form-label">First Name</label>
+                  <input type="text" class="form-input" id="firstName" required>
+                </div>
+                
+                <div class="form-group">
+                  <label class="form-label">Last Name</label>
+                  <input type="text" class="form-input" id="lastName" required>
+                </div>
+              </div>
+              
+              <div class="form-group">
+                <label class="form-label">Email Address</label>
+                <input type="email" class="form-input" id="email" required>
+              </div>
+              
+              <div class="form-group">
+                <label class="form-label">Phone Number</label>
+                <input type="tel" class="form-input" id="phone" required placeholder="+27 XX XXX XXXX">
+              </div>
+            </form>
+          </div>
+          
+          <!-- Shipping Address -->
+          <div class="card" style="margin-bottom: var(--space-xl);">
+            <h3 class="mb-lg">2. Shipping Address</h3>
+            
+            <div class="form-group">
+              <label class="form-label">Street Address</label>
+              <input type="text" class="form-input" id="address" form="checkoutForm" required placeholder="Start typing your address...">
+              <p style="font-size: var(--font-body-sm); color: var(--charcoal-light); margin-top: var(--space-xs);">
+                💡 Type your address and press Enter, or use the search box on the map
+              </p>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: var(--space-md);">
+              <div class="form-group">
+                <label class="form-label">City</label>
+                <input type="text" class="form-input" id="city" form="checkoutForm" required>
+              </div>
+              
+              <div class="form-group">
+                <label class="form-label">Postal Code</label>
+                <input type="text" class="form-input" id="postalCode" form="checkoutForm" required>
+              </div>
+            </div>
+            
+            <div class="form-group">
+              <label class="form-label">Province</label>
+              <select class="form-select" id="province" form="checkoutForm" required>
+                <option value="">Select Province</option>
+                <option value="Eastern Cape">Eastern Cape</option>
+                <option value="Free State">Free State</option>
+                <option value="Gauteng">Gauteng</option>
+                <option value="KwaZulu-Natal">KwaZulu-Natal</option>
+                <option value="Limpopo">Limpopo</option>
+                <option value="Mpumalanga">Mpumalanga</option>
+                <option value="Northern Cape">Northern Cape</option>
+                <option value="North West">North West</option>
+                <option value="Western Cape">Western Cape</option>
+              </select>
+            </div>
+            
+            <!-- MAP CONTAINER -->
+            <div class="form-group">
+              <label class="form-label">📍 Verify Delivery Location</label>
+              <div id="map" style="width: 100%; height: 400px; border-radius: var(--radius-md); border: 2px solid var(--warm-ivory); margin-top: var(--space-sm);"></div>
+              <p style="font-size: var(--font-body-sm); color: var(--charcoal-light); margin-top: var(--space-sm);">
+                🔍 Use the search box above the map, or drag the green marker to your exact location
+              </p>
+            </div>
+          </div>
+          
+          <!-- Payment Method -->
+          <div class="card">
+            <h3 class="mb-lg">3. Payment Method</h3>
+            
+            <div style="display: grid; gap: var(--space-md);">
+              <label class="payment-option">
+                <input type="radio" name="payment" value="card" form="checkoutForm" checked>
+                <span>💳 Credit/Debit Card</span>
+              </label>
+              
+              <label class="payment-option">
+                <input type="radio" name="payment" value="eft" form="checkoutForm">
+                <span>🏦 Bank Transfer (EFT)</span>
+              </label>
+              
+              <label class="payment-option">
+                <input type="radio" name="payment" value="cash" form="checkoutForm">
+                <span>💵 Cash on Delivery</span>
+              </label>
+            </div>
+            
+            <div id="card-details" style="margin-top: var(--space-lg); padding: var(--space-lg); background: var(--warm-ivory); border-radius: var(--radius-md);">
+              <p style="font-size: var(--font-body-sm); color: var(--charcoal-light); text-align: center;">
+                🔒 Secure payment processing<br>
+                <em>Card details would be entered here in production</em>
+              </p>
+            </div>
+          </div>
+          
+        </div>
+        
+        <!-- Order Summary -->
+        <div>
+          <div class="card" style="position: sticky; top: 100px;">
+            <h3 class="mb-lg">Order Summary</h3>
+            
+            <div id="order-items" style="margin-bottom: var(--space-lg); max-height: 300px; overflow-y: auto;">
+              <!-- Order items will be loaded here -->
+            </div>
+            
+            <div style="border-top: 1px solid var(--warm-ivory); padding-top: var(--space-lg); margin-bottom: var(--space-lg);">
+              <div style="display: flex; justify-content: space-between; margin-bottom: var(--space-sm);">
+                <span style="color: var(--charcoal-light);">Subtotal:</span>
+                <span id="checkout-subtotal">R 0.00</span>
+              </div>
+              <div style="display: flex; justify-content: space-between; margin-bottom: var(--space-sm);">
+                <span style="color: var(--charcoal-light);">Shipping:</span>
+                <span id="checkout-shipping">R 0.00</span>
+              </div>
+              <div style="display: flex; justify-content: space-between; margin-bottom: var(--space-sm);">
+                <span style="color: var(--charcoal-light);">Tax (15%):</span>
+                <span id="checkout-tax">R 0.00</span>
+              </div>
+              <div style="height: 1px; background: var(--warm-ivory); margin: var(--space-md) 0;"></div>
+              <div style="display: flex; justify-content: space-between; font-size: var(--font-h3); font-weight: var(--weight-bold);">
+                <span>Total:</span>
+                <span id="checkout-total" style="color: var(--sage-green);">R 0.00</span>
+              </div>
+            </div>
+            
+            <button type="submit" form="checkoutForm" class="btn btn-large" style="width: 100%;">
+              🛍️ Place Order
+            </button>
+            
+            <p style="text-align: center; font-size: var(--font-body-sm); color: var(--charcoal-light); margin-top: var(--space-md);">
+              By placing this order, you agree to our Terms & Conditions
+            </p>
+          </div>
+        </div>
+        
+      </div>
+      
+    </div>
+  </section>
+
+<footer style="background: linear-gradient(135deg, var(--muted-charcoal) 0%, #2A2A2A 100%); color: white; padding: var(--space-3xl) 0 0; margin-top: var(--space-3xl); position: relative; overflow: hidden;">
+  
+  <!-- Decorative element -->
+  <div style="position: absolute; top: 0; right: 0; width: 300px; height: 300px; background: radial-gradient(circle, rgba(168, 195, 176, 0.05) 0%, transparent 70%); pointer-events: none;"></div>
+  
+  <div class="container" style="position: relative; z-index: 1;">
+    
+    <!-- Main Footer Content -->
+    <div style="display: grid; grid-template-columns: 1.2fr 1fr 1fr 1.3fr; gap: var(--space-2xl); margin-bottom: var(--space-3xl);">
+      
+      <!-- Column 1: Brand Identity -->
+      <div>
+        <a href="/" style="display: inline-block; margin-bottom: var(--space-lg); text-decoration: none;">
+          <h3 style="font-family: var(--font-heading); font-size: 1.75rem; color: var(--sage-green); margin: 0; letter-spacing: -0.02em;">
+            🌿 DermaMatch
+          </h3>
+        </a>
+        
+        <p style="color: #B8B8B8; font-size: 0.95rem; line-height: 1.7; margin-bottom: var(--space-lg);">
+          Personalized skincare powered by intelligent matching.
+        </p>
+        
+        <!-- Authority Lines -->
+        <div style="display: flex; flex-direction: column; gap: var(--space-xs); margin-bottom: var(--space-xl);">
+          <div style="display: flex; align-items: center; gap: var(--space-sm); color: #B8B8B8; font-size: 0.85rem;">
+            <span style="color: var(--sage-green);">✓</span>
+            <span>Dermatologist-informed formulas</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: var(--space-sm); color: #B8B8B8; font-size: 0.85rem;">
+            <span style="color: var(--sage-green);">✓</span>
+            <span>Science-led skincare</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: var(--space-sm); color: #B8B8B8; font-size: 0.85rem;">
+            <span style="color: var(--sage-green);">✓</span>
+            <span>AI-powered matching</span>
+          </div>
+        </div>
+        
+        <!-- Contact Info -->
+        <div style="display: flex; flex-direction: column; gap: var(--space-sm);">
+          <a href="tel:+27123456789" style="color: #B8B8B8; font-size: 0.9rem; text-decoration: none; transition: color var(--transition-fast); display: flex; align-items: center; gap: var(--space-sm);">
+            <span>☎</span>
+             <span>+27 123 456 789</span>
+          </a>
+          <a href="mailto:support@dermamatch.co.za" style="color: #B8B8B8; font-size: 0.9rem; text-decoration: none; transition: color var(--transition-fast); display: flex; align-items: center; gap: var(--space-sm);">
+            <span>📧</span>
+            <span>support@dermamatch.co.za</span>
+          </a>
+          <div style="color: #B8B8B8; font-size: 0.9rem; display: flex; align-items: center; gap: var(--space-sm);">
+            <span>📍</span>
+            <span>Cape Town, South Africa</span>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Column 2: Quick Links -->
+      <div>
+        <h4 style="font-size: 0.95rem; font-weight: var(--weight-semibold); color: white; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: var(--space-lg);">
+          Quick Links
+        </h4>
+        <nav aria-label="Footer navigation">
+          <ul style="list-style: none; display: flex; flex-direction: column; gap: var(--space-sm);">
+            <li><a href="/" class="footer-link">Home</a></li>
+            <li><a href="/" class="footer-link">Find My Match</a></li>
+            <li><a href="/src/pages/products.html" class="footer-link">Shop All Products</a></li>
+            <li><a href="/src/pages/routine-builder.html" class="footer-link">Routine Builder</a></li>
+            <li><a href="/src/pages/about.html" class="footer-link">About Us</a></li>
+            <li><a href="/src/pages/contact.html" class="footer-link">Contact</a></li>
+            <li><a href="/src/pages/faqs.html" class="footer-link">FAQs</a></li>
+          </ul>
+        </nav>
+      </div>
+      
+      <!-- Column 3: Customer Support -->
+      <div>
+        <h4 style="font-size: 0.95rem; font-weight: var(--weight-semibold); color: white; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: var(--space-lg);">
+          Support
+        </h4>
+        <ul style="list-style: none; display: flex; flex-direction: column; gap: var(--space-sm);">
+          <li><a href="/src/pages/help.html" class="footer-link">Help Centre</a></li>
+          <li><a href="/src/pages/shipping.html" class="footer-link">Shipping & Returns</a></li>
+          <li><a href="/src/pages/track-order.html" class="footer-link">Track Order</a></li>
+          <li><a href="/src/pages/privacy.html" class="footer-link">Privacy Policy</a></li>
+          <li><a href="/src/pages/terms.html" class="footer-link">Terms & Conditions</a></li>
+          <li><a href="/src/pages/refunds.html" class="footer-link">Refund Policy</a></li>
+        </ul>
+      </div>
+      
+      <!-- Column 4: Newsletter + Social -->
+      <div>
+        <h4 style="font-size: 0.95rem; font-weight: var(--weight-semibold); color: white; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: var(--space-lg);">
+          Stay Connected
+        </h4>
+        
+        <p style="color: #B8B8B8; font-size: 0.9rem; margin-bottom: var(--space-md); line-height: 1.6;">
+          Get skincare insights & exclusive offers.
+        </p>
+        
+        <!-- Newsletter Form -->
+        <form id="newsletterForm" style="margin-bottom: var(--space-xl);">
+          <div style="display: flex; gap: var(--space-sm);">
+            <input 
+              type="email" 
+              id="newsletterEmail"
+              placeholder="Your email address"
+              required
+              style="flex: 1; padding: var(--space-sm) var(--space-md); background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: var(--radius-sm); color: white; font-size: 0.9rem; transition: all var(--transition-fast);"
+              onfocus="this.style.background='rgba(255,255,255,0.15)'; this.style.borderColor='var(--sage-green)';"
+              onblur="this.style.background='rgba(255,255,255,0.1)'; this.style.borderColor='rgba(255,255,255,0.2)';">
+            <button 
+              type="submit"
+              style="padding: var(--space-sm) var(--space-lg); background: var(--sage-green); border: none; border-radius: var(--radius-sm); color: white; font-weight: var(--weight-medium); cursor: pointer; transition: all var(--transition-fast); white-space: nowrap;"
+              onmouseover="this.style.background='var(--sage-dark)'; this.style.transform='translateY(-2px)';"
+              onmouseout="this.style.background='var(--sage-green)'; this.style.transform='translateY(0)';">
+              Subscribe
+            </button>
+          </div>
+          <div id="newsletterMessage" style="margin-top: var(--space-sm); font-size: 0.85rem; display: none;"></div>
+        </form>
+        
+        <!-- Social Links -->
+        <div>
+          <h5 style="font-size: 0.85rem; color: #B8B8B8; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: var(--space-md);">
+            Follow Us
+          </h5>
+          <div style="display: flex; gap: var(--space-md);">
+            <a href="https://instagram.com/dermamatch" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="Instagram" title="Follow us on Instagram">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+              </svg>
+            </a>
+            <a href="https://tiktok.com/@dermamatch" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="TikTok" title="Follow us on TikTok">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
+              </svg>
+            </a>
+            <a href="https://linkedin.com/company/dermamatch" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="LinkedIn" title="Connect on LinkedIn">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
+              </svg>
+            </a>
+            <a href="mailto:support@dermamatch.co.za" class="social-link" aria-label="Email" title="Email us">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+              </svg>
+            </a>
+          </div>
+        </div>
+      </div>
+      
+    </div>
+    
+    <!-- Trust Badges Bar -->
+    <div style="border-top: 1px solid rgba(255,255,255,0.1); border-bottom: 1px solid rgba(255,255,255,0.1); padding: var(--space-xl) 0; margin-bottom: var(--space-xl);">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--space-lg); text-align: center;">
+        
+        <div class="trust-badge">
+          <div style="font-size: 1.5rem; margin-bottom: var(--space-xs);">🔒</div>
+          <div style="font-size: 0.75rem; color: #B8B8B8; text-transform: uppercase; letter-spacing: 0.05em;">Secure Checkout</div>
+        </div>
+        
+        <div class="trust-badge">
+          <div style="font-size: 1.5rem; margin-bottom: var(--space-xs);">✓</div>
+          <div style="font-size: 0.75rem; color: #B8B8B8; text-transform: uppercase; letter-spacing: 0.05em;">Dermatologist Tested</div>
+        </div>
+        
+        <div class="trust-badge">
+          <div style="font-size: 1.5rem; margin-bottom: var(--space-xs);">🐰</div>
+          <div style="font-size: 0.75rem; color: #B8B8B8; text-transform: uppercase; letter-spacing: 0.05em;">Cruelty-Free</div>
+        </div>
+        
+        <div class="trust-badge">
+          <div style="font-size: 1.5rem; margin-bottom: var(--space-xs);">🌿</div>
+          <div style="font-size: 0.75rem; color: #B8B8B8; text-transform: uppercase; letter-spacing: 0.05em;">Paraben-Free</div>
+        </div>
+        
+        <div class="trust-badge">
+          <div style="font-size: 1.5rem; margin-bottom: var(--space-xs);">🌱</div>
+          <div style="font-size: 0.75rem; color: #B8B8B8; text-transform: uppercase; letter-spacing: 0.05em;">Vegan Friendly</div>
+        </div>
+        
+      </div>
+    </div>
+    
+    <!-- Bottom Bar -->
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-md); padding-top: var(--space-lg); border-top: 1px solid rgba(255,255,255,0.1);">
+      <p style="color: #888; font-size: 0.85rem; margin: 0;">
+        © 2026 DermaMatch. All rights reserved.
+      </p>
+      <div style="display: flex; gap: var(--space-lg); flex-wrap: wrap;">
+        <a href="/src/pages/privacy.html" style="color: #888; font-size: 0.85rem; text-decoration: none; transition: color var(--transition-fast);" onmouseover="this.style.color='var(--sage-green)'" onmouseout="this.style.color='#888'">Privacy</a>
+        <a href="/src/pages/terms.html" style="color: #888; font-size: 0.85rem; text-decoration: none; transition: color var(--transition-fast);" onmouseover="this.style.color='var(--sage-green)'" onmouseout="this.style.color='#888'">Terms</a>
+        <a href="/src/pages/refunds.html" style="color: #888; font-size: 0.85rem; text-decoration: none; transition: color var(--transition-fast);" onmouseover="this.style.color='var(--sage-green)'" onmouseout="this.style.color='#888'">Refunds</a>
+        <a href="/src/pages/accessibility.html" style="color: #888; font-size: 0.85rem; text-decoration: none; transition: color var(--transition-fast);" onmouseover="this.style.color='var(--sage-green)'" onmouseout="this.style.color='#888'">Accessibility</a>
+      </div>
+    </div>
+    
+  </div>
+</footer>
+
+<!-- Footer Styles -->
+<style>
+  .footer-link {
+    color: #B8B8B8;
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: all var(--transition-fast);
+    display: inline-block;
+  }
+  
+  .footer-link:hover {
+    color: var(--sage-green);
+    transform: translateX(4px);
+  }
+  
+  .social-link {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255,255,255,0.1);
+    border-radius: 50%;
+    color: #B8B8B8;
+    transition: all var(--transition-fast);
+  }
+  
+  .social-link:hover {
+    background: var(--sage-green);
+    color: white;
+    transform: translateY(-3px);
+  }
+  
+  .trust-badge {
+    transition: transform var(--transition-fast);
+  }
+  
+  .trust-badge:hover {
+    transform: translateY(-2px);
+  }
+  
+  /* Mobile Responsive */
+  @media (max-width: 768px) {
+    footer > div > div:first-child {
+      grid-template-columns: 1fr !important;
+      gap: var(--space-2xl) !important;
+    }
+  }
+</style>
+
+<!-- Newsletter Form Script -->
+<script>
+  (function() {
+    const form = document.getElementById('newsletterForm');
+    const input = document.getElementById('newsletterEmail');
+    const message = document.getElementById('newsletterMessage');
+    
+    if (form) {
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const email = input.value.trim();
+        
+        if (!email) {
+          showMessage('Please enter your email address', 'error');
+          return;
+        }
+        
+        // Email validation
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(email)) {
+          showMessage('Please enter a valid email address', 'error');
+          return;
+        }
+        
+        // Store in localStorage (replace with API call in production)
+        try {
+          const subscribers = JSON.parse(localStorage.getItem('newsletter_subscribers') || '[]');
+          
+          if (subscribers.includes(email)) {
+            showMessage('You\'re already subscribed!', 'info');
+            return;
+          }
+          
+          subscribers.push(email);
+          localStorage.setItem('newsletter_subscribers', JSON.stringify(subscribers));
+          
+          showMessage('✓ Successfully subscribed! Check your email.', 'success');
+          input.value = '';
+          
+        } catch (error) {
+          showMessage('Something went wrong. Please try again.', 'error');
+        }
+      });
+    }
+    
+    function showMessage(text, type) {
+      const colors = {
+        success: 'var(--sage-green)',
+        error: '#C62828',
+        info: '#888'
+      };
+      
+      message.textContent = text;
+      message.style.color = colors[type] || colors.info;
+      message.style.display = 'block';
+      
+      setTimeout(() => {
+        message.style.display = 'none';
+      }, 5000);
+    }
+  })();
+</script>
+  <script type="module">
+  import { getCurrentUser } from '../js/auth.js';
+  import { createOrder } from '../js/orders-manager.js';
+  import { db } from '../js/firebase-config.js';
+  import { collection, query, where, getDocs, updateDoc } from 'firebase/firestore';
+  import { initializeNavigation } from '../js/navigation.js';
+  
+
+  let cart = [];
+  let map;
+  let marker;
+  let geocoder;
+
+  document.addEventListener('DOMContentLoaded', () => {
+    initializeNavigation();
+    // Update cart badge
+    (function() {
+      const c = JSON.parse(localStorage.getItem('dermamatch_cart') || '[]');
+      const total = c.reduce((s,i)=>s+(parseInt(i.quantity)||1),0);
+      const badge = document.getElementById('cart-badge');
+      if (badge) { badge.textContent = total; badge.style.display = total > 0 ? 'flex' : 'none'; }
+    })();
+    loadCart();
+    initializeMap();
+    setupFormHandling();
+    loadUserData();
+  });
+
+    // ============================================
+    // AUTO-FILL USER DATA
+    // ============================================
+
+    async function loadUserData() {
+      const user = getCurrentUser();
+      
+      if (!user) {
+        console.log('User not logged in - no auto-fill');
+        return;
+      }
+
+      try {
+        // Get user profile from Firestore
+        const usersRef = collection(db, 'users');
+        const q = query(usersRef, where('userId', '==', user.uid));
+        const querySnapshot = await getDocs(q);
+
+        if (!querySnapshot.empty) {
+          const userDoc = querySnapshot.docs[0];
+          const userData = userDoc.data();
+
+          // Auto-fill available data
+          if (userData.name) {
+            const nameParts = userData.name.split(' ');
+            document.getElementById('firstName').value = nameParts[0] || '';
+            document.getElementById('lastName').value = nameParts.slice(1).join(' ') || '';
+          }
+
+          if (userData.email) {
+            document.getElementById('email').value = userData.email;
+          }
+
+          if (userData.phone) {
+            document.getElementById('phone').value = userData.phone;
+          }
+
+          // If user has saved address info
+          if (userData.address) {
+            document.getElementById('address').value = userData.address;
+          }
+
+          if (userData.city) {
+            document.getElementById('city').value = userData.city;
+          }
+
+          if (userData.postalCode) {
+            document.getElementById('postalCode').value = userData.postalCode;
+          }
+
+          if (userData.province) {
+            document.getElementById('province').value = userData.province;
+          }
+
+          // Show notification
+          showNotification('✓ Your details have been auto-filled!', 'success');
+
+          // Update map if address exists
+          if (userData.address && userData.city) {
+            const fullAddress = `${userData.address}, ${userData.city}, South Africa`;
+            geocodeAddress(fullAddress);
+          }
+        }
+      } catch (error) {
+        console.error('Error loading user data:', error);
+      }
+    }
+
+    // ============================================
+    // OPENSTREETMAP INTEGRATION
+    // ============================================
+
+    function initializeMap() {
+      // Default to Cape Town center
+      const defaultLocation = [-33.9249, 18.4241];
+
+      // Create map
+      map = L.map('map').setView(defaultLocation, 12);
+
+      // Add OpenStreetMap tiles with custom styling
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        maxZoom: 19
+      }).addTo(map);
+
+      // Create custom green marker icon
+      const greenIcon = L.icon({
+        iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-green.png',
+        shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
+        iconSize: [25, 41],
+        iconAnchor: [12, 41],
+        popupAnchor: [1, -34],
+        shadowSize: [41, 41]
+      });
+
+      // Create draggable marker
+      marker = L.marker(defaultLocation, { 
+        draggable: true,
+        icon: greenIcon
+      }).addTo(map);
+
+      // Add popup to marker
+      marker.bindPopup('📍 Delivery Location<br><small>Drag me to adjust</small>').openPopup();
+
+      // Update address when marker is dragged
+      marker.on('dragend', function() {
+        const position = marker.getLatLng();
+        reverseGeocode(position);
+      });
+
+      // Add geocoder search control
+      geocoder = L.Control.Geocoder.nominatim();
+      
+      const geocoderControl = L.Control.geocoder({
+        geocoder: geocoder,
+        defaultMarkGeocode: false,
+        placeholder: 'Search for address...',
+        collapsed: false
+      })
+      .on('markgeocode', function(e) {
+        const latlng = e.geocode.center;
+        marker.setLatLng(latlng);
+        map.setView(latlng, 16);
+        marker.bindPopup('📍 ' + e.geocode.name).openPopup();
+        
+        // Parse address
+        if (e.geocode.properties && e.geocode.properties.address) {
+          parseOSMAddress(e.geocode.properties.address);
+        } else {
+          // Fallback: use the geocode name
+          const addressParts = e.geocode.name.split(',');
+          if (addressParts.length > 0) {
+            document.getElementById('address').value = addressParts[0].trim();
+          }
+        }
+        
+        showNotification('✓ Address found on map!', 'success');
+      })
+      .addTo(map);
+
+      // Setup address field geocoding
+      setupAddressField();
+    }
+
+    function setupAddressField() {
+      const addressInput = document.getElementById('address');
+      
+      addressInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          geocodeFromInputs();
+        }
+      });
+      
+      addressInput.addEventListener('blur', () => {
+        setTimeout(() => {
+          geocodeFromInputs();
+        }, 300);
+      });
+
+      // Also trigger on city change
+      document.getElementById('city').addEventListener('blur', () => {
+        setTimeout(() => {
+          geocodeFromInputs();
+        }, 300);
+      });
+    }
+
+    function geocodeFromInputs() {
+      const address = document.getElementById('address').value.trim();
+      const city = document.getElementById('city').value.trim();
+      
+      if (!address) return;
+      
+      const fullAddress = city ? 
+        `${address}, ${city}, South Africa` : 
+        `${address}, South Africa`;
+      
+      geocodeAddress(fullAddress);
+    }
+
+    function geocodeAddress(address) {
+      showNotification('🔍 Searching for address...', 'info');
+      
+      fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(address)}&countrycodes=za&limit=1`)
+        .then(response => response.json())
+        .then(data => {
+          if (data && data.length > 0) {
+            const result = data[0];
+            const latlng = [parseFloat(result.lat), parseFloat(result.lon)];
+            
+            map.setView(latlng, 16);
+            marker.setLatLng(latlng);
+            marker.bindPopup('📍 ' + result.display_name).openPopup();
+            
+            showNotification('✓ Address verified on map!', 'success');
+            
+            // Parse and fill address fields if not already filled
+            if (result.address) {
+              parseOSMAddress(result.address, true);
+            }
+          } else {
+            showNotification('⚠ Address not found. Please use the map search or enter a different address.', 'warning');
+          }
+        })
+        .catch(error => {
+          console.error('Geocoding error:', error);
+          showNotification('⚠ Could not verify address. Please check your connection.', 'warning');
+        });
+    }
+
+    function reverseGeocode(location) {
+      fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${location.lat}&lon=${location.lng}`)
+        .then(response => response.json())
+        .then(data => {
+          if (data && data.address) {
+            parseOSMAddress(data.address);
+            marker.bindPopup('📍 ' + data.display_name).openPopup();
+            showNotification('Address updated from map', 'info');
+          }
+        })
+        .catch(error => {
+          console.error('Reverse geocoding error:', error);
+        });
+    }
+
+    function parseOSMAddress(address, onlyFillEmpty = false) {
+      // Helper to check if field is empty
+      const shouldFill = (fieldId) => {
+        if (!onlyFillEmpty) return true;
+        return !document.getElementById(fieldId).value.trim();
+      };
+
+      // Street address
+      if (address.road && shouldFill('address')) {
+        const streetAddress = address.house_number ? 
+          `${address.house_number} ${address.road}` : address.road;
+        document.getElementById('address').value = streetAddress;
+      }
+
+      // City
+      if (shouldFill('city')) {
+        const cityName = address.city || address.town || address.village || address.suburb;
+        if (cityName) {
+          document.getElementById('city').value = cityName;
+        }
+      }
+
+      // Postal code
+      if (address.postcode && shouldFill('postalCode')) {
+        document.getElementById('postalCode').value = address.postcode;
+      }
+
+      // Province
+      if (address.state && shouldFill('province')) {
+        const provinceSelect = document.getElementById('province');
+        const stateName = address.state;
+        
+        // Map common variations
+        const provinceMapping = {
+          'western cape': 'Western Cape',
+          'gauteng': 'Gauteng',
+          'kwazulu-natal': 'KwaZulu-Natal',
+          'eastern cape': 'Eastern Cape',
+          'free state': 'Free State',
+          'limpopo': 'Limpopo',
+          'mpumalanga': 'Mpumalanga',
+          'northern cape': 'Northern Cape',
+          'north west': 'North West'
+        };
+        
+        const normalizedState = stateName.toLowerCase();
+        const matchedProvince = provinceMapping[normalizedState];
+        
+        if (matchedProvince) {
+          provinceSelect.value = matchedProvince;
+        }
+      }
+    }
+
+    // ============================================
+    // CART & ORDER FUNCTIONS
+    // ============================================
+
+    function loadCart() {
+      try {
+        cart = JSON.parse(localStorage.getItem('dermamatch_cart') || '[]');
+      } catch(e) {
+        cart = [];
+      }
+
+      if (cart.length === 0) {
+        alert('Your cart is empty! Add some products first.');
+        window.location.href = '/src/pages/products.html';
+        return;
+      }
+
+      // Render order summary immediately after loading
+      displayOrderSummary();
+    }
+
+    function displayOrderSummary() {
+      const orderItemsContainer = document.getElementById('order-items');
+      if (!orderItemsContainer) return;
+
+      orderItemsContainer.innerHTML = cart.map(item => {
+        const price = parseFloat(item.price) || 0;
+        const qty   = parseInt(item.quantity) || 1;
+        const img   = item.imageUrl || 'https://via.placeholder.com/60/A8C3B0/FFFFFF?text=?';
+        return `
+          <div style="display:flex;gap:var(--space-md);margin-bottom:var(--space-md);padding-bottom:var(--space-md);border-bottom:1px solid var(--warm-ivory);align-items:center;">
+            <img src="${img}" alt="${item.name}"
+                 onerror="this.src='https://via.placeholder.com/60/A8C3B0/FFFFFF?text=?'"
+                 style="width:60px;height:60px;object-fit:cover;border-radius:var(--radius-sm);flex-shrink:0;">
+            <div style="flex:1;min-width:0;">
+              <div style="font-weight:var(--weight-medium);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${item.name}</div>
+              <div style="font-size:var(--font-body-sm);color:var(--charcoal-light);">${item.brand || ''}</div>
+              <div style="font-size:var(--font-body-sm);color:var(--charcoal-light);">Qty: ${qty} × R ${price.toFixed(2)}</div>
+            </div>
+            <div style="font-weight:var(--weight-medium);flex-shrink:0;">R ${(price * qty).toFixed(2)}</div>
+          </div>`;
+      }).join('');
+
+      updateTotals();
+    }
+
+    function updateTotals() {
+      const subtotal = cart.reduce((sum, item) => sum + (parseFloat(item.price) || 0) * (parseInt(item.quantity) || 1), 0);
+      const shipping = subtotal > 500 ? 0 : 60;
+      const tax      = subtotal * 0.15;
+      const total    = subtotal + shipping + tax;
+
+      document.getElementById('checkout-subtotal').textContent = `R ${subtotal.toFixed(2)}`;
+      document.getElementById('checkout-shipping').textContent = shipping === 0 ? 'FREE' : `R ${shipping.toFixed(2)}`;
+      document.getElementById('checkout-tax').textContent      = `R ${tax.toFixed(2)}`;
+      document.getElementById('checkout-total').textContent    = `R ${total.toFixed(2)}`;
+    }
+
+ function setupFormHandling() {
+  document.getElementById('checkoutForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const submitBtn = document.querySelector('button[type="submit"]');
+    const originalText = submitBtn.textContent;
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Processing Order...';
+    
+    try {
+      // Get marker position
+      let deliveryCoordinates = { lat: -33.9249, lng: 18.4241 };
+      try {
+        if (marker) {
+          const pos = marker.getLatLng();
+          deliveryCoordinates = { lat: pos.lat, lng: pos.lng };
+        }
+      } catch(e) { /* map not available */ }
+
+      // Get form data
+      const formData = {
+        firstName: document.getElementById('firstName').value.trim(),
+        lastName: document.getElementById('lastName').value.trim(),
+        email: document.getElementById('email').value.trim(),
+        phone: document.getElementById('phone').value.trim(),
+        address: document.getElementById('address').value.trim(),
+        city: document.getElementById('city').value.trim(),
+        postalCode: document.getElementById('postalCode').value.trim(),
+        province: document.getElementById('province').value.trim(),
+        paymentMethod: document.querySelector('input[name="payment"]:checked')?.value || 'card',
+        deliveryCoordinates: deliveryCoordinates
+      };
+      
+      // Calculate totals
+      const subtotal = cart.reduce((sum, item) => sum + (parseFloat(item.price) * parseInt(item.quantity)), 0);
+      const shipping = subtotal > 500 ? 0 : 60;
+      const tax = subtotal * 0.15;
+      const total = subtotal + shipping + tax;
+      
+      const orderItems = cart.map(item => ({
+        productId: String(item.id),
+        productName: item.name,
+        brand: item.brand || '',
+        price: parseFloat(item.price) || 0,
+        quantity: parseInt(item.quantity) || 1,
+        imageUrl: item.imageUrl || '',
+        subtotal: parseFloat(item.price) * parseInt(item.quantity)
+      }));
+      
+      console.log('✅ Order items:', orderItems);
+      
+      // Import order manager
+      const { createOrder } = await import('../js/orders-manager.js');
+      
+      // Create order
+      const orderResult = await createOrder({
+        items: orderItems,
+        subtotal: subtotal,
+        shipping: shipping,
+        tax: tax,
+        total: total,
+        customerInfo: {
+          name: `${formData.firstName} ${formData.lastName}`,
+          email: formData.email,
+          phone: formData.phone,
+          address: `${formData.address}, ${formData.city}, ${formData.province} ${formData.postalCode}`
+        },
+        paymentMethod: formData.paymentMethod
+      });
+      
+      if (!orderResult.success) {
+        throw new Error(orderResult.error || 'Failed to create order');
+      }
+      
+      console.log('✅ Order created:', orderResult.orderNumber);
+      
+      // Clear cart
+      localStorage.removeItem('dermamatch_cart');
+      
+      // Redirect
+      window.location.href = `/src/pages/order-success.html?orderId=${orderResult.orderNumber}&total=${total.toFixed(2)}&name=${encodeURIComponent(formData.firstName)}`;
+      
+    } catch (error) {
+      console.error('❌ Checkout error:', error);
+      showNotification(`Error: ${error.message}`, 'error');
+      submitBtn.disabled = false;
+      submitBtn.textContent = originalText;
+    }
+  });
+  
+  // Payment method toggle
+  document.querySelectorAll('input[name="payment"]').forEach(radio => {
+    radio.addEventListener('change', () => {
+      const cardDetails = document.getElementById('card-details');
+      if (radio.value === 'card') {
+        cardDetails.style.display = 'block';
+      } else {
+        cardDetails.style.display = 'none';
+      }
+    });
+  });
+}
+
+    // Save checkout data to user profile
+    async function saveUserCheckoutData(userId, formData) {
+      try {
+        const usersRef = collection(db, 'users');
+        const q = query(usersRef, where('userId', '==', userId));
+        const querySnapshot = await getDocs(q);
+
+        if (!querySnapshot.empty) {
+          const userDocRef = querySnapshot.docs[0].ref;
+          
+          await updateDoc(userDocRef, {
+            phone: formData.phone,
+            address: formData.address,
+            city: formData.city,
+            postalCode: formData.postalCode,
+            province: formData.province
+          });
+          
+          console.log('✓ User checkout data saved for next time');
+        }
+      } catch (error) {
+        console.error('Error saving user data:', error);
+      }
+    }
+
+    // ============================================
+    // CART BADGE
+    // ============================================
+
+    function updateCartBadge() {
+      const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+      const badge = document.getElementById('cart-badge');
+      if (badge && totalItems > 0) {
+        badge.textContent = totalItems;
+        badge.style.display = 'flex';
+      }
+    }
+
+    // ============================================
+    // NOTIFICATIONS
+    // ============================================
+
+    function showNotification(message, type = 'info') {
+      // Remove existing notifications
+      document.querySelectorAll('.notification').forEach(n => n.remove());
+      
+      const notification = document.createElement('div');
+      notification.className = 'notification';
+      notification.style.cssText = `
+        position: fixed;
+        top: 80px;
+        right: 20px;
+        padding: 1rem 1.5rem;
+        background: ${type === 'success' ? '#A8C3B0' : type === 'error' ? '#C62828' : type === 'warning' ? '#E65100' : '#3A3A3A'};
+        color: white;
+        border-radius: 12px;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+        z-index: 10000;
+        max-width: 400px;
+        animation: slideIn 0.3s ease-out;
+        font-size: 14px;
+      `;
+      notification.textContent = message;
+      
+      document.body.appendChild(notification);
+      
+      setTimeout(() => {
+        notification.style.animation = 'slideOut 0.3s ease-out';
+        setTimeout(() => notification.remove(), 300);
+      }, 4000);
+    }
+  </script>
+
+  <style>
+    .payment-option {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      padding: var(--space-md);
+      border: 2px solid var(--warm-ivory);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    
+    .payment-option:has(input:checked) {
+      border-color: var(--sage-green);
+      background: var(--sage-light);
+    }
+    
+    .payment-option input[type="radio"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--sage-green);
+    }
+    
+    .payment-option span {
+      font-size: var(--font-body);
+      font-weight: var(--weight-medium);
+    }
+
+    /* Leaflet Geocoder Customization */
+    .leaflet-control-geocoder {
+      width: 100% !important;
+      max-width: 300px;
+    }
+
+    .leaflet-control-geocoder-form input {
+      width: 100%;
+      padding: 8px;
+      border: 2px solid var(--sage-light);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-body);
+    }
+
+    .leaflet-control-geocoder-form input:focus {
+      outline: none;
+      border-color: var(--sage-green);
+    }
+
+    /* Notification animations */
+    @keyframes slideIn {
+      from { transform: translateX(400px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    
+    @keyframes slideOut {
+      from { transform: translateX(0); opacity: 1; }
+      to { transform: translateX(400px); opacity: 0; }
+    }
+
+    /* Mobile responsive map */
+    @media (max-width: 1024px) {
+      #map {
+        height: 300px !important;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .container > div {
+        grid-template-columns: 1fr !important;
+      }
+    }
+  </style>
+
+</body>
+</html>

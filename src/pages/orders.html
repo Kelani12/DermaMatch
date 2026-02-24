@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Orders - DermaMatch</title>
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <style>
+    .order-card {
+      background: white;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: var(--space-xl);
+      margin-bottom: var(--space-xl);
+    }
+    .order-header {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: var(--space-lg);
+      padding-bottom: var(--space-lg);
+      border-bottom: 1px solid var(--warm-ivory);
+      margin-bottom: var(--space-lg);
+    }
+    .order-header-col {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .order-header-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--charcoal-light);
+      font-weight: var(--weight-medium);
+    }
+    .order-header-value {
+      font-size: var(--font-body-lg);
+      font-weight: var(--weight-semibold);
+      color: var(--charcoal);
+    }
+    .status-badge {
+      display: inline-block;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--radius-full);
+      font-size: 0.75rem;
+      font-weight: var(--weight-semibold);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .status-confirmed { background: var(--sage-light); color: var(--sage-dark); }
+    .status-pending { background: #FFF4E5; color: #E65100; }
+    .status-delivered { background: #E8F5E9; color: #2E7D32; }
+    .status-cancelled { background: #FFEBEE; color: #C62828; }
+    .order-item {
+      display: flex;
+      gap: var(--space-md);
+      align-items: center;
+      padding: var(--space-md) 0;
+      border-bottom: 1px solid var(--warm-ivory);
+    }
+    .order-item:last-child { border-bottom: none; }
+    .order-totals {
+      margin-top: var(--space-lg);
+      padding-top: var(--space-lg);
+      border-top: 2px solid var(--warm-ivory);
+    }
+    .totals-row {
+      display: flex;
+      justify-content: space-between;
+      padding: var(--space-xs) 0;
+      font-size: var(--font-body-sm);
+    }
+    .totals-row.total {
+      font-size: var(--font-body-lg);
+      font-weight: var(--weight-bold);
+      color: var(--sage-green);
+      padding-top: var(--space-md);
+      border-top: 1px solid var(--warm-ivory);
+    }
+    .delivery-info {
+      background: var(--warm-ivory);
+      padding: var(--space-md);
+      border-radius: var(--radius-sm);
+      margin-top: var(--space-md);
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="container navbar-container">
+      <a href="/" class="navbar-logo">🌿 DermaMatch</a>
+      <ul class="navbar-menu">
+        <li><a href="/" class="navbar-link">Home</a></li>
+        <li><a href="/src/pages/products.html" class="navbar-link">Products</a></li>
+        <li><a href="/src/pages/routine-builder.html" class="navbar-link">Build Routine</a></li>
+        <li>
+          <a href="/src/pages/cart.html" class="navbar-link" style="position:relative;">
+            🛒 Cart
+            <span id="cart-badge" style="position:absolute;top:-8px;right:-12px;background:var(--dusty-rose);color:white;border-radius:50%;width:20px;height:20px;font-size:11px;display:none;align-items:center;justify-content:center;font-weight:bold;"></span>
+          </a>
+        </li>
+        <li><a href="#" class="navbar-link" id="authLink">Sign In</a></li>
+        <li style="display:none;"><a href="/src/pages/admin.html" class="navbar-link">Admin</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <section class="hero" style="padding:var(--space-2xl) 0;">
+    <div class="container">
+      <h1 class="hero-title">My Orders</h1>
+      <p class="hero-subtitle" id="orderSubtitle">Your order history</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      
+      <div id="loader" class="loader" style="display:block;"></div>
+      <div id="orders-list" style="display:none;"></div>
+
+      <div id="empty-orders" style="display:none;text-align:center;padding:var(--space-3xl);">
+        <div style="font-size:4rem;margin-bottom:var(--space-lg);">📦</div>
+        <h3 style="margin-bottom:var(--space-md);">No orders yet</h3>
+        <p style="color:var(--charcoal-light);margin-bottom:var(--space-xl);">
+          Start shopping and your orders will appear here
+        </p>
+        <a href="/src/pages/products.html" class="btn btn-large">Browse Products</a>
+      </div>
+
+    </div>
+  </section>
+
+  <script>
+    (function() {
+      const cart = JSON.parse(localStorage.getItem('dermamatch_cart') || '[]');
+      const total = cart.reduce((s, i) => s + (parseInt(i.quantity) || 1), 0);
+      const badge = document.getElementById('cart-badge');
+      if (badge) {
+        badge.textContent = total;
+        badge.style.display = total > 0 ? 'flex' : 'none';
+      }
+    })();
+  </script>
+
+<script type="module">
+import { initializeAuth, getCurrentUser } from '../js/auth.js';
+import { db } from '../js/firebase-config.js';
+import { collection, getDocs, query, where, orderBy } from 'firebase/firestore';
+
+document.addEventListener('DOMContentLoaded', async () => {
+  console.log('📦 Orders page loading...');
+  
+  // Wait for auth
+  await waitForAuth();
+  
+  // Load and render orders
+  await loadOrders();
+});
+
+let currentUser = null;
+
+// Wait until Firebase Auth is initialized
+async function waitForAuth() {
+  return new Promise(resolve => {
+    initializeAuth(user => {
+      if (!user) {
+        alert('Please sign in to view your orders');
+        window.location.href = '/src/pages/auth.html';
+      } else {
+        currentUser = user;
+        resolve(user);
+      }
+    });
+  });
+}
+
+// Fetch orders for current user
+async function getOrders() {
+  const ordersCol = collection(db, 'orders');
+  const q = query(
+    ordersCol,
+    where('userId', '==', currentUser.uid),
+    orderBy('createdAt', 'desc') // latest first
+  );
+  const snapshot = await getDocs(q);
+
+  return snapshot.docs.map(doc => ({
+    id: doc.id,
+    ...doc.data(),
+    products: doc.data().products || [] // ensure products array exists
+  }));
+}
+
+// Load orders and render
+async function loadOrders() {
+  const loaderEl = document.getElementById('loader');
+  const listEl = document.getElementById('orders-list');
+  const emptyEl = document.getElementById('empty-orders');
+  const subtitle = document.getElementById('orderSubtitle');
+
+  loaderEl.style.display = 'block';
+  listEl.style.display = 'none';
+  emptyEl.style.display = 'none';
+
+  try {
+    const orders = await getOrders();
+    loaderEl.style.display = 'none';
+
+    if (!orders || orders.length === 0) {
+      emptyEl.style.display = 'block';
+      subtitle.textContent = 'No orders placed yet';
+      return;
+    }
+
+    subtitle.textContent = `${orders.length} order${orders.length !== 1 ? 's' : ''} found`;
+    listEl.style.display = 'block';
+    listEl.innerHTML = orders.map(order => buildOrderCard(order)).join('');
+
+  } catch (err) {
+    console.error('❌ Error loading orders:', err);
+    loaderEl.style.display = 'none';
+    emptyEl.style.display = 'block';
+  }
+}
+
+function buildOrderCard(order) {
+  console.log('🔍 Building order card:', order); // Debug log
+  
+  const dateStr = order.createdAt?.toDate
+    ? order.createdAt.toDate().toLocaleDateString('en-ZA', { year: 'numeric', month: 'long', day: 'numeric' })
+    : order.date 
+      ? new Date(order.date).toLocaleDateString('en-ZA', { year: 'numeric', month: 'long', day: 'numeric' })
+      : '—';
+
+  const status = (order.status || 'confirmed').toLowerCase();
+  const statusLabel = order.status ? order.status.charAt(0).toUpperCase() + order.status.slice(1) : 'Confirmed';
+
+  // ✅ CRITICAL FIX: Check BOTH 'items' and 'products' arrays
+  const orderItems = order.items || order.products || [];
+  
+  console.log('📦 Order items found:', orderItems); // Debug log
+  
+  // ✅ CRITICAL FIX: Handle multiple possible field names
+  const itemsHtml = orderItems.map(item => {
+    const name = item.productName || item.name || 'Product';
+    const brand = item.brand || '';
+    const qty = parseInt(item.quantity || 1);
+    const price = parseFloat(item.price || 0);
+    const img = item.imageUrl || 'https://via.placeholder.com/60/A8C3B0/FFFFFF?text=?';
+
+    return `
+      <div class="order-item">
+        <img src="${img}" 
+             alt="${name}"
+             onerror="this.src='https://via.placeholder.com/60/A8C3B0/FFFFFF?text=?'"
+             style="width:60px;height:60px;object-fit:cover;border-radius:var(--radius-sm);flex-shrink:0;">
+        <div style="flex:1;min-width:0;">
+          <div style="font-weight:600;margin-bottom:2px;">${name}</div>
+          ${brand ? `<div style="font-size:0.82rem;color:var(--charcoal-light);">${brand}</div>` : ''}
+          <div style="font-size:0.82rem;color:var(--charcoal-light);">
+            Qty: ${qty} × R ${price.toFixed(2)}
+          </div>
+        </div>
+        <div style="font-weight:700;flex-shrink:0;color:var(--sage-green);">
+          R ${(price * qty).toFixed(2)}
+        </div>
+      </div>`;
+  }).join('');
+
+  const subtotal = parseFloat(order.subtotal || 0);
+  const shipping = parseFloat(order.shipping || 0);
+  const tax = parseFloat(order.tax || 0);
+  const total = parseFloat(order.total || order.totalAmount || 0);
+
+  const deliveryHtml = order.customerInfo ? `
+    <div class="delivery-info">
+      <strong>📍 Delivery to:</strong><br>
+      ${order.customerInfo.name || ''}<br>
+      ${order.customerInfo.address || ''}<br>
+      ${order.customerInfo.email ? `📧 ${order.customerInfo.email}` : ''}
+    </div>` : '';
+
+  return `
+    <div class="order-card">
+      <div class="order-header">
+        <div class="order-header-col">
+          <span class="order-header-label">Order Number</span>
+          <span class="order-header-value" style="color:var(--sage-green);letter-spacing:0.05em;">
+            ${order.orderNumber || order.id}
+          </span>
+        </div>
+        <div class="order-header-col">
+          <span class="order-header-label">Date</span>
+          <span class="order-header-value">${dateStr}</span>
+        </div>
+        <div class="order-header-col">
+          <span class="order-header-label">Total</span>
+          <span class="order-header-value" style="color:var(--sage-green);">
+            R ${total.toFixed(2)}
+          </span>
+        </div>
+        <div class="order-header-col">
+          <span class="order-header-label">Status</span>
+          <span class="status-badge status-${status}">${statusLabel}</span>
+        </div>
+      </div>
+
+      <div class="order-body">
+        <h4 style="margin-bottom:var(--space-sm);color:var(--charcoal);">Items</h4>
+        ${itemsHtml.length > 0 
+          ? itemsHtml 
+          : '<p style="color:var(--charcoal-light);">No item details available.</p>'}
+
+        <div class="order-totals">
+          <div class="totals-row"><span>Subtotal</span><span>R ${subtotal.toFixed(2)}</span></div>
+          <div class="totals-row"><span>Shipping</span><span>R ${shipping.toFixed(2)}</span></div>
+          <div class="totals-row"><span>Tax</span><span>R ${tax.toFixed(2)}</span></div>
+          <div class="totals-row total"><span>Total</span><span>R ${total.toFixed(2)}</span></div>
+        </div>
+
+        ${deliveryHtml}
+      </div>
+    </div>`;
+}
+</script>
+
+  <script type="module">
+    import { initializeNavigation } from '../js/navigation.js';
+    import { getOrders } from '../js/orders-manager.js';
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      initializeNavigation();
+      await loadOrders();
+    });
+
+    async function loadOrders() {
+      try {
+        const orders = await getOrders();
+        
+        if (orders && orders.length > 0) {
+          orders.sort((a, b) => {
+            const da = a.date || (a.createdAt?.toDate ? a.createdAt.toDate() : 0);
+            const db = b.date || (b.createdAt?.toDate ? b.createdAt.toDate() : 0);
+            return new Date(db) - new Date(da);
+          });
+        }
+
+        renderOrders(orders);
+        
+      } catch (error) {
+        console.error('Error loading orders:', error);
+        document.getElementById('loader').style.display = 'none';
+        document.getElementById('empty-orders').style.display = 'block';
+      }
+    }
+  </script>
+
+</body>
+</html>

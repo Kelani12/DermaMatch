@@ -1,0 +1,86 @@
+/* 🎨 DermaMatch Clinical Luxury Design System */
+
+:root {
+  /* === COLOR PALETTE === */
+  
+  /* Primary Colors */
+  --sage-green: #A8C3B0;
+  --warm-ivory: #F8F6F2;
+  --muted-charcoal: #3A3A3A;
+  --dusty-rose: #D8B4B6;
+  --soft-gold: #C7A14A;
+  
+  /* Semantic Colors */
+  --color-background: var(--warm-ivory);
+  --color-primary: var(--sage-green);
+  --color-text: var(--muted-charcoal);
+  --color-accent: var(--dusty-rose);
+  --color-luxury: var(--soft-gold);
+  
+  /* Shades & Tints */
+  --sage-light: #C5D9CC;
+  --sage-dark: #8BAA98;
+  --rose-light: #E8D4D6;
+  --charcoal-light: #6B6B6B;
+  
+  /* === TYPOGRAPHY === */
+  
+  /* Font Families */
+  --font-heading: 'Playfair Display', serif;
+  --font-body: 'Montserrat', sans-serif;
+  
+  /* Font Sizes */
+  --font-h1: 2.5rem;      /* 40px */
+  --font-h2: 2rem;        /* 32px */
+  --font-h3: 1.5rem;      /* 24px */
+  --font-h4: 1.25rem;     /* 20px */
+  --font-body-lg: 1.125rem; /* 18px */
+  --font-body: 1rem;      /* 16px */
+  --font-body-sm: 0.875rem; /* 14px */
+  --font-caption: 0.75rem; /* 12px */
+  
+  /* Font Weights */
+  --weight-light: 300;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  
+  /* === SPACING === */
+  --space-xs: 0.25rem;    /* 4px */
+  --space-sm: 0.5rem;     /* 8px */
+  --space-md: 1rem;       /* 16px */
+  --space-lg: 1.5rem;     /* 24px */
+  --space-xl: 2rem;       /* 32px */
+  --space-2xl: 3rem;      /* 48px */
+  --space-3xl: 4rem;      /* 64px */
+  
+  /* === BORDERS & SHADOWS === */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-full: 9999px;
+  
+  /* Soft subtle shadows */
+  --shadow-sm: 0 2px 8px rgba(58, 58, 58, 0.08);
+  --shadow-md: 0 4px 16px rgba(58, 58, 58, 0.12);
+  --shadow-lg: 0 8px 24px rgba(58, 58, 58, 0.15);
+  
+  /* === TRANSITIONS === */
+  --transition-fast: 150ms ease-in-out;
+  --transition-base: 250ms ease-in-out;
+  --transition-slow: 400ms ease-in-out;
+  
+  /* === LAYOUT === */
+  --container-max: 1200px;
+  --container-padding: var(--space-xl);
+}
+
+/* Responsive Typography Adjustments */
+@media (max-width: 768px) {
+  :root {
+    --font-h1: 2rem;
+    --font-h2: 1.5rem;
+    --font-h3: 1.25rem;
+  }
+}

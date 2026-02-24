@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Products - DermaMatch</title>
+  
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/components.css">
+</head>
+<body>
+  
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="container navbar-container">
+      <a href="/" class="navbar-logo">🌿 DermaMatch</a>
+      
+      <ul class="navbar-menu">
+        <li><a href="/" class="navbar-link">Home</a></li>
+        <li><a href="/src/pages/products.html" class="navbar-link">Products</a></li>
+        <li><a href="/src/pages/routine-builder.html" class="navbar-link">Build Routine</a></li>
+        <li>
+          <a href="/src/pages/cart.html" class="navbar-link" style="position: relative;">
+            🛒 Cart
+            <span id="cart-badge" style="position: absolute; top: -8px; right: -12px; background: var(--dusty-rose); color: white; border-radius: 50%; width: 20px; height: 20px; font-size: 11px; display: none; align-items: center; justify-content: center; font-weight: bold;"></span>
+          </a>
+        </li>
+        <li><a href="/src/pages/auth.html" class="navbar-link" id="authLink">Sign In</a></li>
+        <li style="display: none;"><a href="/src/pages/admin.html" class="navbar-link">Admin</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Page Header -->
+  <section class="hero" style="padding: var(--space-2xl) 0;">
+    <div class="container">
+      <h1 class="hero-title">All Products</h1>
+      <p class="hero-subtitle">Browse our curated collection of dermatologist-approved skincare</p>
+    </div>
+  </section>
+
+  <!-- Filters -->
+  <section style="background: white; padding: var(--space-xl) 0; border-bottom: 1px solid #E5E5E5;">
+    <div class="container">
+      <div style="display: flex; gap: var(--space-lg); flex-wrap: wrap; align-items: flex-end;">
+        
+        <!-- Category Filter -->
+        <div style="flex: 1; min-width: 180px;">
+          <label class="form-label">Category</label>
+          <select class="form-select" id="categoryFilter">
+            <option value="">All Categories</option>
+            <option value="cleanser">Cleanser</option>
+            <option value="toner">Toner</option>
+            <option value="serum">Serum</option>
+            <option value="moisturizer">Moisturizer</option>
+            <option value="sunscreen">Sunscreen</option>
+            <option value="treatment">Treatment</option>
+          </select>
+        </div>
+
+        <!-- Skin Type Filter -->
+        <div style="flex: 1; min-width: 180px;">
+          <label class="form-label">Skin Type</label>
+          <select class="form-select" id="skinTypeFilter">
+            <option value="">All Skin Types</option>
+            <option value="oily">Oily</option>
+            <option value="dry">Dry</option>
+            <option value="combination">Combination</option>
+            <option value="sensitive">Sensitive</option>
+            <option value="normal">Normal</option>
+          </select>
+        </div>
+
+        <!-- Concern Filter -->
+        <div style="flex: 1; min-width: 180px;">
+          <label class="form-label">Concern</label>
+          <select class="form-select" id="concernFilter">
+            <option value="">All Concerns</option>
+            <option value="acne">Acne</option>
+            <option value="dark-marks">Dark Marks</option>
+            <option value="aging">Aging</option>
+            <option value="redness">Redness</option>
+            <option value="dryness">Dryness</option>
+            <option value="dullness">Dullness</option>
+          </select>
+        </div>
+
+        <!-- Clear Filters Button -->
+        <button class="btn btn-outline" id="clearFiltersBtn">
+          Clear Filters
+        </button>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Products Grid -->
+  <section class="section">
+    <div class="container">
+      
+      <!-- Loader -->
+      <div id="loader" class="loader" style="display: none;"></div>
+
+      <!-- Products Count -->
+      <p id="productCount" style="color: var(--charcoal-light); margin-bottom: var(--space-lg); font-weight: var(--weight-medium);"></p>
+      
+      <!-- Products Grid -->
+      <div class="grid grid-3" id="productsGrid">
+        <!-- Products will be loaded here -->
+      </div>
+
+      <!-- No Results Message -->
+      <div id="noResults" style="display: none; text-align: center; padding: var(--space-3xl);">
+        <div style="font-size: 4rem; margin-bottom: var(--space-lg);">🔍</div>
+        <h3 style="color: var(--charcoal-light); margin-bottom: var(--space-md);">No products found</h3>
+        <p style="color: var(--charcoal-light); margin-bottom: var(--space-lg);">
+          Try adjusting your filters or browse all products
+        </p>
+        <button class="btn" id="clearFiltersBtn2">
+          Clear Filters
+        </button>
+      </div>
+
+    </div>
+  </section>
+
+<footer style="background: linear-gradient(135deg, var(--muted-charcoal) 0%, #2A2A2A 100%); color: white; padding: var(--space-3xl) 0 0; margin-top: var(--space-3xl); position: relative; overflow: hidden;">
+  
+  <!-- Decorative element -->
+  <div style="position: absolute; top: 0; right: 0; width: 300px; height: 300px; background: radial-gradient(circle, rgba(168, 195, 176, 0.05) 0%, transparent 70%); pointer-events: none;"></div>
+  
+  <div class="container" style="position: relative; z-index: 1;">
+    
+    <!-- Main Footer Content -->
+    <div style="display: grid; grid-template-columns: 1.2fr 1fr 1fr 1.3fr; gap: var(--space-2xl); margin-bottom: var(--space-3xl);">
+      
+      <!-- Column 1: Brand Identity -->
+      <div>
+        <a href="/" style="display: inline-block; margin-bottom: var(--space-lg); text-decoration: none;">
+          <h3 style="font-family: var(--font-heading); font-size: 1.75rem; color: var(--sage-green); margin: 0; letter-spacing: -0.02em;">
+            🌿 DermaMatch
+          </h3>
+        </a>
+        
+        <p style="color: #B8B8B8; font-size: 0.95rem; line-height: 1.7; margin-bottom: var(--space-lg);">
+          Personalized skincare powered by intelligent matching.
+        </p>
+        
+        <!-- Authority Lines -->
+        <div style="display: flex; flex-direction: column; gap: var(--space-xs); margin-bottom: var(--space-xl);">
+          <div style="display: flex; align-items: center; gap: var(--space-sm); color: #B8B8B8; font-size: 0.85rem;">
+            <span style="color: var(--sage-green);">✓</span>
+            <span>Dermatologist-informed formulas</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: var(--space-sm); color: #B8B8B8; font-size: 0.85rem;">
+            <span style="color: var(--sage-green);">✓</span>
+            <span>Science-led skincare</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: var(--space-sm); color: #B8B8B8; font-size: 0.85rem;">
+            <span style="color: var(--sage-green);">✓</span>
+            <span>AI-powered matching</span>
+          </div>
+        </div>
+        
+        <!-- Contact Info -->
+        <div style="display: flex; flex-direction: column; gap: var(--space-sm);">
+          <a href="tel:+27068192920" style="color: #B8B8B8; font-size: 0.9rem; text-decoration: none; transition: color var(--transition-fast); display: flex; align-items: center; gap: var(--space-sm);">
+            <span>☎</span>
+            <span>+27 123 456 789</span>
+          </a>
+          <a href="mailto:support@dermamatch.co.za" style="color: #B8B8B8; font-size: 0.9rem; text-decoration: none; transition: color var(--transition-fast); display: flex; align-items: center; gap: var(--space-sm);">
+            <span>📧</span>
+            <span>support@dermamatch.co.za</span>
+          </a>
+          <div style="color: #B8B8B8; font-size: 0.9rem; display: flex; align-items: center; gap: var(--space-sm);">
+            <span>📍</span>
+            <span>Cape Town, South Africa</span>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Column 2: Quick Links -->
+      <div>
+        <h4 style="font-size: 0.95rem; font-weight: var(--weight-semibold); color: white; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: var(--space-lg);">
+          Quick Links
+        </h4>
+        <nav aria-label="Footer navigation">
+          <ul style="list-style: none; display: flex; flex-direction: column; gap: var(--space-sm);">
+            <li><a href="/" class="footer-link">Home</a></li>
+            <li><a href="/" class="footer-link">Find My Match</a></li>
+            <li><a href="/src/pages/products.html" class="footer-link">Shop All Products</a></li>
+            <li><a href="/src/pages/routine-builder.html" class="footer-link">Routine Builder</a></li>
+            <li><a href="/src/pages/about.html" class="footer-link">About Us</a></li>
+            <li><a href="/src/pages/contact.html" class="footer-link">Contact</a></li>
+            <li><a href="/src/pages/faqs.html" class="footer-link">FAQs</a></li>
+          </ul>
+        </nav>
+      </div>
+      
+      <!-- Column 3: Customer Support -->
+      <div>
+        <h4 style="font-size: 0.95rem; font-weight: var(--weight-semibold); color: white; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: var(--space-lg);">
+          Support
+        </h4>
+        <ul style="list-style: none; display: flex; flex-direction: column; gap: var(--space-sm);">
+          <li><a href="/src/pages/help.html" class="footer-link">Help Centre</a></li>
+          <li><a href="/src/pages/shipping.html" class="footer-link">Shipping & Returns</a></li>
+          <li><a href="/src/pages/track-order.html" class="footer-link">Track Order</a></li>
+          <li><a href="/src/pages/privacy.html" class="footer-link">Privacy Policy</a></li>
+          <li><a href="/src/pages/terms.html" class="footer-link">Terms & Conditions</a></li>
+          <li><a href="/src/pages/refunds.html" class="footer-link">Refund Policy</a></li>
+        </ul>
+      </div>
+      
+      <!-- Column 4: Newsletter + Social -->
+      <div>
+        <h4 style="font-size: 0.95rem; font-weight: var(--weight-semibold); color: white; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: var(--space-lg);">
+          Stay Connected
+        </h4>
+        
+        <p style="color: #B8B8B8; font-size: 0.9rem; margin-bottom: var(--space-md); line-height: 1.6;">
+          Get skincare insights & exclusive offers.
+        </p>
+        
+        <!-- Newsletter Form -->
+        <form id="newsletterForm" style="margin-bottom: var(--space-xl);">
+          <div style="display: flex; gap: var(--space-sm);">
+            <input 
+              type="email" 
+              id="newsletterEmail"
+              placeholder="Your email address"
+              required
+              style="flex: 1; padding: var(--space-sm) var(--space-md); background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: var(--radius-sm); color: white; font-size: 0.9rem; transition: all var(--transition-fast);"
+              onfocus="this.style.background='rgba(255,255,255,0.15)'; this.style.borderColor='var(--sage-green)';"
+              onblur="this.style.background='rgba(255,255,255,0.1)'; this.style.borderColor='rgba(255,255,255,0.2)';">
+            <button 
+              type="submit"
+              style="padding: var(--space-sm) var(--space-lg); background: var(--sage-green); border: none; border-radius: var(--radius-sm); color: white; font-weight: var(--weight-medium); cursor: pointer; transition: all var(--transition-fast); white-space: nowrap;"
+              onmouseover="this.style.background='var(--sage-dark)'; this.style.transform='translateY(-2px)';"
+              onmouseout="this.style.background='var(--sage-green)'; this.style.transform='translateY(0)';">
+              Subscribe
+            </button>
+          </div>
+          <div id="newsletterMessage" style="margin-top: var(--space-sm); font-size: 0.85rem; display: none;"></div>
+        </form>
+        
+        <!-- Social Links -->
+        <div>
+          <h5 style="font-size: 0.85rem; color: #B8B8B8; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: var(--space-md);">
+            Follow Us
+          </h5>
+          <div style="display: flex; gap: var(--space-md);">
+            <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="Instagram" title="Follow us on Instagram">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+              </svg>
+            </a>
+            <a href="https://tiktok.com" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="TikTok" title="Follow us on TikTok">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
+              </svg>
+            </a>
+            <a href="https://linkedin.com/company" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="LinkedIn" title="Connect on LinkedIn">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
+              </svg>
+            </a>
+            <a href="mailto:support@dermamatch.co.za" class="social-link" aria-label="Email" title="Email us">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+              </svg>
+            </a>
+          </div>
+        </div>
+      </div>
+      
+    </div>
+    
+    <!-- Trust Badges Bar -->
+    <div style="border-top: 1px solid rgba(255,255,255,0.1); border-bottom: 1px solid rgba(255,255,255,0.1); padding: var(--space-xl) 0; margin-bottom: var(--space-xl);">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--space-lg); text-align: center;">
+        
+        <div class="trust-badge">
+          <div style="font-size: 1.5rem; margin-bottom: var(--space-xs);">🔒</div>
+          <div style="font-size: 0.75rem; color: #B8B8B8; text-transform: uppercase; letter-spacing: 0.05em;">Secure Checkout</div>
+        </div>
+        
+        <div class="trust-badge">
+          <div style="font-size: 1.5rem; margin-bottom: var(--space-xs);">✓</div>
+          <div style="font-size: 0.75rem; color: #B8B8B8; text-transform: uppercase; letter-spacing: 0.05em;">Dermatologist Tested</div>
+        </div>
+        
+        <div class="trust-badge">
+          <div style="font-size: 1.5rem; margin-bottom: var(--space-xs);">🐰</div>
+          <div style="font-size: 0.75rem; color: #B8B8B8; text-transform: uppercase; letter-spacing: 0.05em;">Cruelty-Free</div>
+        </div>
+        
+        <div class="trust-badge">
+          <div style="font-size: 1.5rem; margin-bottom: var(--space-xs);">🌿</div>
+          <div style="font-size: 0.75rem; color: #B8B8B8; text-transform: uppercase; letter-spacing: 0.05em;">Paraben-Free</div>
+        </div>
+        
+        <div class="trust-badge">
+          <div style="font-size: 1.5rem; margin-bottom: var(--space-xs);">🌱</div>
+          <div style="font-size: 0.75rem; color: #B8B8B8; text-transform: uppercase; letter-spacing: 0.05em;">Vegan Friendly</div>
+        </div>
+        
+      </div>
+    </div>
+    
+    <!-- Bottom Bar -->
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-md); padding-top: var(--space-lg); border-top: 1px solid rgba(255,255,255,0.1);">
+      <p style="color: #888; font-size: 0.85rem; margin: 0;">
+        © 2026 DermaMatch. All rights reserved.
+      </p>
+      <div style="display: flex; gap: var(--space-lg); flex-wrap: wrap;">
+        <a href="/src/pages/privacy.html" style="color: #888; font-size: 0.85rem; text-decoration: none; transition: color var(--transition-fast);" onmouseover="this.style.color='var(--sage-green)'" onmouseout="this.style.color='#888'">Privacy</a>
+        <a href="/src/pages/terms.html" style="color: #888; font-size: 0.85rem; text-decoration: none; transition: color var(--transition-fast);" onmouseover="this.style.color='var(--sage-green)'" onmouseout="this.style.color='#888'">Terms</a>
+        <a href="/src/pages/refunds.html" style="color: #888; font-size: 0.85rem; text-decoration: none; transition: color var(--transition-fast);" onmouseover="this.style.color='var(--sage-green)'" onmouseout="this.style.color='#888'">Refunds</a>
+        <a href="/src/pages/accessibility.html" style="color: #888; font-size: 0.85rem; text-decoration: none; transition: color var(--transition-fast);" onmouseover="this.style.color='var(--sage-green)'" onmouseout="this.style.color='#888'">Accessibility</a>
+      </div>
+    </div>
+    
+  </div>
+</footer>
+
+<!-- Footer Styles -->
+<style>
+  .footer-link {
+    color: #B8B8B8;
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: all var(--transition-fast);
+    display: inline-block;
+  }
+  
+  .footer-link:hover {
+    color: var(--sage-green);
+    transform: translateX(4px);
+  }
+  
+  .social-link {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255,255,255,0.1);
+    border-radius: 50%;
+    color: #B8B8B8;
+    transition: all var(--transition-fast);
+  }
+  
+  .social-link:hover {
+    background: var(--sage-green);
+    color: white;
+    transform: translateY(-3px);
+  }
+  
+  .trust-badge {
+    transition: transform var(--transition-fast);
+  }
+  
+  .trust-badge:hover {
+    transform: translateY(-2px);
+  }
+  
+  /* Mobile Responsive */
+  @media (max-width: 768px) {
+    footer > div > div:first-child {
+      grid-template-columns: 1fr !important;
+      gap: var(--space-2xl) !important;
+    }
+  }
+</style>
+
+<!-- Newsletter Form Script -->
+<script>
+  (function() {
+    const form = document.getElementById('newsletterForm');
+    const input = document.getElementById('newsletterEmail');
+    const message = document.getElementById('newsletterMessage');
+    
+    if (form) {
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const email = input.value.trim();
+        
+        if (!email) {
+          showMessage('Please enter your email address', 'error');
+          return;
+        }
+        
+        // Email validation
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(email)) {
+          showMessage('Please enter a valid email address', 'error');
+          return;
+        }
+        
+        
+        try {
+          const subscribers = JSON.parse(localStorage.getItem('newsletter_subscribers') || '[]');
+          
+          if (subscribers.includes(email)) {
+            showMessage('You\'re already subscribed!', 'info');
+            return;
+          }
+          
+          subscribers.push(email);
+          localStorage.setItem('newsletter_subscribers', JSON.stringify(subscribers));
+          
+          showMessage('✓ Successfully subscribed! Check your email.', 'success');
+          input.value = '';
+          
+        } catch (error) {
+          showMessage('Something went wrong. Please try again.', 'error');
+        }
+      });
+    }
+    
+    function showMessage(text, type) {
+      const colors = {
+        success: 'var(--sage-green)',
+        error: '#C62828',
+        info: '#888'
+      };
+      
+      message.textContent = text;
+      message.style.color = colors[type] || colors.info;
+      message.style.display = 'block';
+      
+      setTimeout(() => {
+        message.style.display = 'none';
+      }, 5000);
+    }
+  })();
+</script>
+
+<script type="module">
+  import { initializeNavigation } from '../js/navigation.js';
+  import { getAllProducts } from '../js/firestore.js';
+  import { addToCart } from '../js/cart-manager.js';
+
+  let allProducts = [];
+  let filteredProducts = [];
+
+  document.addEventListener('DOMContentLoaded', async () => {
+    console.log('🚀 Initializing products page...');
+    
+    initializeNavigation();
+    await loadProducts();
+    attachFilterListeners();
+    
+    console.log('✅ Products page initialized');
+  });
+
+  async function loadProducts() {
+  const loader = document.getElementById('loader');
+  
+  // Show loader FIRST
+  if (loader) {
+    loader.style.display = 'block';
+  }
+  
+  try {
+    console.log('========================================');
+    console.log('📦 START: Loading products from Firestore');
+    console.log('========================================');
+    
+    const result = await getAllProducts();
+    
+    console.log('Result received:', result);
+    
+    if (!result.success) {
+      console.error('❌ API returned error:', result.error);
+      throw new Error(result.error || 'Failed to fetch products');
+    }
+    
+    if (!result.products || result.products.length === 0) {
+      console.warn('⚠️ No products returned');
+      allProducts = [];
+      filteredProducts = [];
+    } else {
+      allProducts = result.products;
+      filteredProducts = allProducts;
+      console.log(`✅ Successfully loaded ${allProducts.length} products`);
+    }
+    
+    // Display them NOW
+    displayProducts(allProducts);
+    updateProductCount(allProducts.length);
+    
+    console.log('========================================');
+    console.log('✅ Products displayed on page');
+    console.log('========================================');
+    
+  } catch (error) {
+    console.error('========================================');
+    console.error('❌ CRITICAL ERROR in loadProducts:');
+    console.error('Error name:', error.name);
+    console.error('Error message:', error.message);
+    console.error('Error stack:', error.stack);
+    console.error('========================================');
+    
+    showError('Failed to load products. Check console for details.');
+  } finally {
+    // ALWAYS hide loader, whether success or error
+    if (loader) {
+      loader.style.display = 'none';
+    }
+    console.log('Loader hidden');
+  }
+}
+
+  function displayProducts(products) {
+    const grid = document.getElementById('productsGrid');
+    const noResults = document.getElementById('noResults');
+    
+    if (!grid) return;
+    
+    grid.innerHTML = '';
+    
+    if (products.length === 0) {
+      grid.style.display = 'none';
+      noResults.style.display = 'block';
+      return;
+    }
+    
+    grid.style.display = 'grid';
+    noResults.style.display = 'none';
+    
+    products.forEach(product => {
+      const card = createProductCard(product);
+      grid.appendChild(card);
+    });
+  }
+
+  function createProductCard(product) {
+    const card = document.createElement('div');
+    card.className = 'product-card';
+    
+    const skinTypeTags = (product.skinTypes || [])
+      .slice(0, 3)
+      .map(type => `<span class="tag">${type}</span>`)
+      .join('');
+    
+    const concernTags = (product.concerns || [])
+      .slice(0, 2)
+      .map(concern => `<span class="tag tag-concern">${concern}</span>`)
+      .join('');
+    
+    const strengthTag = product.strengthLevel 
+      ? `<span class="tag tag-strength">${product.strengthLevel}</span>` 
+      : '';
+    
+    card.innerHTML = `
+      <img src="${product.imageUrl || 'https://via.placeholder.com/400x280/A8C3B0/FFFFFF?text=Product'}" 
+           alt="${product.name}" 
+           class="product-image"
+           onerror="this.src='https://via.placeholder.com/400x280/A8C3B0/FFFFFF?text=No+Image'"
+           onclick="window.location.href='/src/pages/product-detail.html?id=${product.id}'"
+           style="cursor: pointer;">
+      
+      <div class="product-content">
+        <div class="product-brand">${product.brand || 'Brand'}</div>
+        <h3 class="product-name" onclick="window.location.href='/src/pages/product-detail.html?id=${product.id}'" 
+            style="cursor: pointer;">${product.name}</h3>
+        <div class="product-price">R ${parseFloat(product.price || 0).toFixed(2)}</div>
+        
+        <div class="product-tags">
+          ${skinTypeTags}
+          ${concernTags}
+          ${strengthTag}
+        </div>
+        
+        <div style="display: flex; gap: var(--space-sm); margin-top: var(--space-md);">
+          <button class="btn btn-outline btn-small view-details-btn" style="flex: 1;" 
+                  data-product-id="${product.id}">
+            View Details
+          </button>
+          <button class="btn btn-small add-to-cart-btn" style="flex: 1;" 
+                  data-product-id="${product.id}">
+            🛒 Add
+          </button>
+        </div>
+      </div>
+    `;
+    
+    // FIXED: Separate handlers for View Details and Add to Cart
+    const viewBtn = card.querySelector('.view-details-btn');
+    const addBtn = card.querySelector('.add-to-cart-btn');
+    
+    viewBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      window.location.href = `/src/pages/product-detail.html?id=${product.id}`;
+    });
+    
+    addBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      handleAddToCart(product);
+    });
+    
+    return card;
+  }
+
+  function handleAddToCart(product) {
+    try {
+      const result = addToCart(product);
+      
+      if (result.success) {
+        showNotification(`✓ Added ${product.name} to cart!`);
+        updateCartBadge();
+      }
+    } catch (error) {
+      console.error('❌ Add to cart error:', error);
+      showNotification('Error adding to cart', 'error');
+    }
+  }
+
+  function updateCartBadge() {
+    const cart = JSON.parse(localStorage.getItem('dermamatch_cart') || '[]');
+    const totalItems = cart.reduce((sum, item) => sum + (parseInt(item.quantity) || 1), 0);
+    const badge = document.getElementById('cart-badge');
+    if (badge && totalItems > 0) {
+      badge.textContent = totalItems;
+      badge.style.display = 'flex';
+    }
+  }
+
+  function attachFilterListeners() {
+    document.getElementById('categoryFilter')?.addEventListener('change', applyFilters);
+    document.getElementById('skinTypeFilter')?.addEventListener('change', applyFilters);
+    document.getElementById('concernFilter')?.addEventListener('change', applyFilters);
+    document.getElementById('clearFiltersBtn')?.addEventListener('click', clearFilters);
+    document.getElementById('clearFiltersBtn2')?.addEventListener('click', clearFilters);
+  }
+
+  function applyFilters() {
+    const category = document.getElementById('categoryFilter')?.value || '';
+    const skinType = document.getElementById('skinTypeFilter')?.value || '';
+    const concern = document.getElementById('concernFilter')?.value || '';
+    
+    filteredProducts = allProducts.filter(product => {
+      let matches = true;
+      
+      if (category && product.category !== category) {
+        matches = false;
+      }
+      
+      if (skinType && (!product.skinTypes || !product.skinTypes.includes(skinType))) {
+        matches = false;
+      }
+      
+      if (concern && (!product.concerns || !product.concerns.includes(concern))) {
+        matches = false;
+      }
+      
+      return matches;
+    });
+    
+    displayProducts(filteredProducts);
+    updateProductCount(filteredProducts.length);
+  }
+
+  function clearFilters() {
+    document.getElementById('categoryFilter').value = '';
+    document.getElementById('skinTypeFilter').value = '';
+    document.getElementById('concernFilter').value = '';
+    
+    filteredProducts = allProducts;
+    displayProducts(allProducts);
+    updateProductCount(allProducts.length);
+  }
+
+  function updateProductCount(count) {
+    const countEl = document.getElementById('productCount');
+    if (countEl) {
+      countEl.textContent = `Showing ${count} product${count !== 1 ? 's' : ''}`;
+    }
+  }
+
+  function showLoader() {
+    const loader = document.getElementById('loader');
+    if (loader) loader.style.display = 'block';
+  }
+
+  function hideLoader() {
+    const loader = document.getElementById('loader');
+    if (loader) loader.style.display = 'none';
+  }
+
+  function showError(message) {
+    const grid = document.getElementById('productsGrid');
+    if (grid) {
+      grid.innerHTML = `
+        <div style="grid-column: 1/-1; text-align: center; padding: var(--space-3xl);">
+          <p style="color: #C62828; font-size: var(--font-body-lg);">${message}</p>
+        </div>
+      `;
+    }
+  }
+
+  function showNotification(message, type = 'success') {
+    const colors = { success: '#A8C3B0', error: '#C62828' };
+    
+    const notification = document.createElement('div');
+    notification.style.cssText = `
+      position: fixed;
+      top: 80px;
+      right: 20px;
+      padding: 1rem 1.5rem;
+      background: ${colors[type] || colors.success};
+      color: white;
+      border-radius: var(--radius-md);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+      z-index: 10000;
+      animation: slideIn 0.3s ease-out;
+    `;
+    notification.textContent = message;
+    
+    document.body.appendChild(notification);
+    
+    setTimeout(() => {
+      notification.style.animation = 'slideOut 0.3s ease-out';
+      setTimeout(() => notification.remove(), 300);
+    }, 3000);
+  }
+
+  if (!document.getElementById('notification-styles')) {
+    const style = document.createElement('style');
+    style.id = 'notification-styles';
+    style.textContent = `
+      @keyframes slideIn {
+        from { transform: translateX(400px); opacity: 0; }
+        to { transform: translateX(0); opacity: 1; }
+      }
+      @keyframes slideOut {
+        from { transform: translateX(0); opacity: 1; }
+        to { transform: translateX(400px); opacity: 0; }
+      }
+    `;
+    document.head.appendChild(style);
+  }
+</script>
+
+  <!-- Cart Badge Update -->
+  <script>
+    (function() {
+      const cart = JSON.parse(localStorage.getItem('dermamatch_cart') || '[]');
+      const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+      const badge = document.getElementById('cart-badge');
+      if (badge && totalItems > 0) {
+        badge.textContent = totalItems;
+        badge.style.display = 'flex';
+      }
+    })();
+  </script>
+
+</body>
+</html>

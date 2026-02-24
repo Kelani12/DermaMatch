@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard - DermaMatch</title>
+  
+  <link rel="stylesheet" href="/src/css/global.css">
+  <link rel="stylesheet" href="/src/css/components.css">
+</head>
+<body>
+  
+<script type="module">
+  import { checkAuthState } from '../js/auth.js';
+  import { db } from '../js/firebase-config.js';
+  import { doc, getDoc } from 'firebase/firestore';
+
+  checkAuthState(async (user) => {
+    if (!user) {
+      window.location.href = '/src/pages/auth.html';
+      return;
+    }
+
+    try {
+      // ✅ Directly fetch by UID
+      const userDocRef = doc(db, 'users', user.uid);
+      const userDocSnap = await getDoc(userDocRef);
+
+      if (!userDocSnap.exists()) {
+        window.location.href = '/';
+        return;
+      }
+
+      const userData = userDocSnap.data();
+      const isAdmin = userData.role === 'admin';
+
+      if (!isAdmin) {
+        window.location.href = '/';
+        return;
+      }
+
+      console.log('✅ Admin access granted');
+
+    } catch (error) {
+      console.error('Admin check error:', error);
+      window.location.href = '/';
+    }
+  });
+</script>
+  
+  <!-- Navigation -->
+<nav class="navbar">
+  <div class="container navbar-container">
+    <a href="/" class="navbar-logo">🌿 DermaMatch Admin</a>
+    <ul class="navbar-menu">
+      <li><a href="/" class="navbar-link">Back to Site</a></li>
+      <li>
+        <a href="/src/pages/cart.html" class="navbar-link" style="position: relative;">
+          🛒 Cart
+          <span id="cart-badge" style="position: absolute; top: -8px; right: -12px; background: var(--dusty-rose); color: white; border-radius: 50%; width: 20px; height: 20px; font-size: 11px; display: none; align-items: center; justify-content: center; font-weight: bold;"></span>
+        </a>
+      </li>
+    </ul>
+  </div>
+</nav>
+
+  <!-- Admin Panel -->
+  <section class="section">
+    <div class="container">
+      <h1 class="text-center mb-xl">Admin Dashboard</h1>
+      
+      <!-- Add Product Form -->
+      <div class="card" style="max-width: 800px; margin: 0 auto;">
+        <h2 class="mb-lg">Add New Product</h2>
+        
+        <form id="addProductForm">
+          <!-- Product Name -->
+          <div class="form-group">
+            <label class="form-label">Product Name</label>
+            <input type="text" class="form-input" id="productName" required>
+          </div>
+          
+          <!-- Brand -->
+          <div class="form-group">
+            <label class="form-label">Brand</label>
+            <input type="text" class="form-input" id="productBrand" required>
+          </div>
+          
+          <!-- Category -->
+          <div class="form-group">
+            <label class="form-label">Category</label>
+            <select class="form-select" id="productCategory" required>
+              <option value="">Select Category</option>
+              <option value="cleanser">Cleanser</option>
+              <option value="toner">Toner</option>
+              <option value="serum">Serum</option>
+              <option value="moisturizer">Moisturizer</option>
+              <option value="sunscreen">Sunscreen</option>
+              <option value="treatment">Treatment</option>
+            </select>
+          </div>
+          
+          <!-- Price & Cost -->
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md);">
+            <div class="form-group">
+              <label class="form-label">Price (R)</label>
+              <input type="number" class="form-input" id="productPrice" step="0.01" required>
+            </div>
+            
+            <div class="form-group">
+              <label class="form-label">Cost Price (R)</label>
+              <input type="number" class="form-input" id="productCost" step="0.01" required>
+            </div>
+          </div>
+          
+          <!-- Skin Types (Checkboxes) -->
+          <div class="form-group">
+            <label class="form-label">Skin Types (Select all that apply)</label>
+            <div style="display: flex; gap: var(--space-md); flex-wrap: wrap;">
+              <label><input type="checkbox" name="skinType" value="oily"> Oily</label>
+              <label><input type="checkbox" name="skinType" value="dry"> Dry</label>
+              <label><input type="checkbox" name="skinType" value="combination"> Combination</label>
+              <label><input type="checkbox" name="skinType" value="sensitive"> Sensitive</label>
+              <label><input type="checkbox" name="skinType" value="normal"> Normal</label>
+            </div>
+          </div>
+          
+          <!-- Concerns (Checkboxes) -->
+          <div class="form-group">
+            <label class="form-label">Concerns (Select all that apply)</label>
+            <div style="display: flex; gap: var(--space-md); flex-wrap: wrap;">
+              <label><input type="checkbox" name="concern" value="acne"> Acne</label>
+              <label><input type="checkbox" name="concern" value="dark-marks"> Dark Marks</label>
+              <label><input type="checkbox" name="concern" value="aging"> Aging</label>
+              <label><input type="checkbox" name="concern" value="redness"> Redness</label>
+              <label><input type="checkbox" name="concern" value="dryness"> Dryness</label>
+              <label><input type="checkbox" name="concern" value="dullness"> Dullness</label>
+            </div>
+          </div>
+          
+          <!-- Ingredients (Comma-separated) -->
+          <div class="form-group">
+            <label class="form-label">Ingredients (comma-separated)</label>
+            <input type="text" class="form-input" id="productIngredients" 
+                   placeholder="e.g., hyaluronic acid, niacinamide, vitamin C">
+          </div>
+          
+          <!-- Strength Level -->
+          <div class="form-group">
+            <label class="form-label">Strength Level</label>
+            <select class="form-select" id="productStrength">
+              <option value="mild">Mild</option>
+              <option value="moderate">Moderate</option>
+              <option value="strong">Strong</option>
+            </select>
+          </div>
+          
+          <!-- Image URL -->
+          <div class="form-group">
+            <label class="form-label">Image URL (optional)</label>
+            <input type="url" class="form-input" id="productImage" 
+                   placeholder="https://example.com/image.jpg">
+          </div>
+          
+      <!-- Submit Button -->
+          <button type="submit" class="btn btn-large" style="width: 100%;" id="formSubmitBtn">
+            ✅ Add Product
+          </button>
+          <button type="button" class="btn btn-outline btn-large" style="width: 100%; margin-top: 0.5rem; display:none;" id="cancelEditBtn">
+            ✕ Cancel Edit
+          </button>
+        </form>
+      </div>
+      
+      <!-- Success Message -->
+      <div id="successMessage" class="alert alert-success" style="display: none; max-width: 800px; margin: var(--space-lg) auto;">
+        Product saved successfully!
+      </div>
+
+      <!-- Existing Products Section -->
+      <div style="max-width: 800px; margin: var(--space-3xl) auto 0;">
+        <h2 class="mb-lg">Existing Products</h2>
+        <div id="productListLoader" style="text-align:center;padding:2rem;color:var(--charcoal-light);">Loading products...</div>
+        <div id="productList"></div>
+      </div>
+    </div>
+  </section>
+
+  <script type="module">
+    import { addProduct, getAllProducts, updateProduct } from '/src/js/firestore.js';
+
+    let editingProductId = null;
+
+    // Load product list on page load
+    loadProductList();
+
+    async function loadProductList() {
+      const listContainer = document.getElementById('productList');
+      const loader = document.getElementById('productListLoader');
+      loader.style.display = 'block';
+      listContainer.innerHTML = '';
+
+      const result = await getAllProducts();
+      loader.style.display = 'none';
+
+      if (!result.success) {
+        listContainer.innerHTML = `<p style="color:#C62828;">Error loading products: ${result.error}</p>`;
+        return;
+      }
+
+      if (result.products.length === 0) {
+        listContainer.innerHTML = '<p style="color:var(--charcoal-light);">No products yet. Add the first one above!</p>';
+        return;
+      }
+
+      listContainer.innerHTML = result.products.map(p => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:1rem;background:white;border-radius:8px;margin-bottom:0.75rem;box-shadow:0 1px 4px rgba(0,0,0,0.06);">
+          <div style="display:flex;align-items:center;gap:1rem;">
+            <img src="${p.imageUrl || 'https://via.placeholder.com/60/A8C3B0/FFFFFF?text=?'}" 
+                 style="width:60px;height:60px;object-fit:cover;border-radius:6px;" 
+                 onerror="this.src='https://via.placeholder.com/60/A8C3B0/FFFFFF?text=?'">
+            <div>
+              <strong>${p.name}</strong>
+              <div style="font-size:0.85rem;color:var(--charcoal-light);">${p.brand} · ${p.category} · R${parseFloat(p.price).toFixed(2)}</div>
+            </div>
+          </div>
+          <button class="btn btn-small btn-outline" onclick="startEdit('${p.id}')">✏️ Edit</button>
+        </div>
+      `).join('');
+    }
+
+    window.startEdit = async function(productId) {
+      const result = await getAllProducts();
+      if (!result.success) return;
+      const product = result.products.find(p => p.id === productId);
+      if (!product) return;
+
+      editingProductId = productId;
+
+      // Populate form fields
+      document.getElementById('productName').value = product.name || '';
+      document.getElementById('productBrand').value = product.brand || '';
+      document.getElementById('productCategory').value = product.category || '';
+      document.getElementById('productPrice').value = product.price || '';
+      document.getElementById('productCost').value = product.costPrice || '';
+      document.getElementById('productIngredients').value = (product.ingredients || []).join(', ');
+      document.getElementById('productStrength').value = product.strengthLevel || 'mild';
+      document.getElementById('productImage').value = product.imageUrl || '';
+
+      // Skin types
+      document.querySelectorAll('input[name="skinType"]').forEach(cb => {
+        cb.checked = (product.skinTypes || []).includes(cb.value);
+      });
+
+      // Concerns
+      document.querySelectorAll('input[name="concern"]').forEach(cb => {
+        cb.checked = (product.concerns || []).includes(cb.value);
+      });
+
+      document.getElementById('formSubmitBtn').textContent = '💾 Update Product';
+      document.getElementById('cancelEditBtn').style.display = 'block';
+
+      document.getElementById('addProductForm').scrollIntoView({ behavior: 'smooth' });
+      document.querySelector('.card h2').textContent = '✏️ Edit Product';
+    };
+
+    document.getElementById('cancelEditBtn').addEventListener('click', () => {
+      editingProductId = null;
+      document.getElementById('addProductForm').reset();
+      document.getElementById('formSubmitBtn').textContent = '✅ Add Product';
+      document.getElementById('cancelEditBtn').style.display = 'none';
+      document.querySelector('.card h2').textContent = 'Add New Product';
+    });
+    
+    document.getElementById('addProductForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const skinTypes = Array.from(document.querySelectorAll('input[name="skinType"]:checked')).map(cb => cb.value);
+      const concerns = Array.from(document.querySelectorAll('input[name="concern"]:checked')).map(cb => cb.value);
+      const ingredients = document.getElementById('productIngredients').value.split(',').map(i => i.trim()).filter(i => i);
+      
+      const productData = {
+        name: document.getElementById('productName').value,
+        brand: document.getElementById('productBrand').value,
+        category: document.getElementById('productCategory').value,
+        price: parseFloat(document.getElementById('productPrice').value),
+        costPrice: parseFloat(document.getElementById('productCost').value),
+        skinTypes,
+        concerns,
+        ingredients,
+        strengthLevel: document.getElementById('productStrength').value,
+        imageUrl: document.getElementById('productImage').value || '/src/assets/images/placeholder.jpg'
+      };
+      
+      let result;
+      if (editingProductId) {
+        result = await updateProduct(editingProductId, productData);
+      } else {
+        result = await addProduct(productData);
+      }
+      
+      if (result.success) {
+        const successMsg = document.getElementById('successMessage');
+        successMsg.textContent = editingProductId ? 'Product updated successfully!' : 'Product added successfully!';
+        successMsg.style.display = 'block';
+
+        // Reset edit state
+        editingProductId = null;
+        document.getElementById('formSubmitBtn').textContent = '✅ Add Product';
+        document.getElementById('cancelEditBtn').style.display = 'none';
+        document.querySelector('.card h2').textContent = 'Add New Product';
+        e.target.reset();
+        
+        setTimeout(() => { successMsg.style.display = 'none'; }, 3000);
+
+        // Reload product list
+        loadProductList();
+      } else {
+        alert('Error saving product: ' + result.error);
+      }
+    });
+  </script>
+
+  <!-- Cart Badge Update -->
+  <script>
+    (function() {
+      const cart = JSON.parse(localStorage.getItem('dermamatch_cart') || '[]');
+      const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+      const badge = document.getElementById('cart-badge');
+      if (badge && totalItems > 0) {
+        badge.textContent = totalItems;
+        badge.style.display = 'flex';
+      }
+    })();
+  </script>
+
+</body>
+</html>

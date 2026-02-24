@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DermaMatch - Smart Skincare Matching</title>
+  
+  <!-- Import CSS -->
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="/src/assets/favicon.svg">
+  <script type="module" crossorigin src="/assets/index-BSAx6mHp.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-B9g--GD4.css">
+</head>
+<body>
+  
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="container navbar-container">
+      <a href="/" class="navbar-logo">🌿 DermaMatch</a>
+      
+      <ul class="navbar-menu">
+        <li><a href="/" class="navbar-link">Home</a></li>
+        <li><a href="/src/pages/products.html" class="navbar-link">Products</a></li>
+        <li><a href="/src/pages/routine-builder.html" class="navbar-link">Build Routine</a></li>
+        <li><a href="#" class="navbar-link" id="authLink">Sign In</a></li>
+        <li><a href="/src/pages/admin.html" class="navbar-link">Admin</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="container">
+      <h1 class="hero-title">Find Your Perfect Skincare Match</h1>
+      <p class="hero-subtitle">
+        Tell us about your skin, and we'll match you with products that actually work for you.
+      </p>
+      
+      <!-- Smart Search Box -->
+      <div class="search-box">
+        <label class="form-label">Describe your skin or what you're looking for</label>
+        <textarea 
+          id="skinPrompt"
+          class="form-textarea" 
+          placeholder="Example: I have oily acne-prone skin, dark marks, budget R800, need something gentle"
+          rows="3"
+        ></textarea>
+        
+        <div style="margin-top: var(--space-md);">
+          <button class="btn btn-large" id="findMatchBtn">
+            🔍 Find My Matches
+          </button>
+          <button class="btn btn-outline btn-large" id="uploadImageBtn" style="margin-left: var(--space-md);">
+            📷 Upload Skin Image
+          </button>
+        </div>
+        
+        <!-- Hidden file input -->
+        <input type="file" id="imageUpload" accept="image/*" style="display: none;">
+      </div>
+    </div>
+  </section>
+
+  <!-- Results Section -->
+  <section class="section" id="resultsSection" style="display: none;">
+    <div class="container">
+      <h2 class="text-center mb-xl">Your Personalized Matches</h2>
+      
+      <!-- Loader -->
+      <div id="loader" class="loader" style="display: none;"></div>
+      
+      <!-- Products Grid -->
+      <div class="grid grid-3" id="productsGrid">
+        <!-- Products will be dynamically inserted here -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Trending Products Section -->
+  <section class="section">
+    <div class="container">
+      <h2 class="text-center mb-xl">🔥 Trending This Week</h2>
+      <div class="grid grid-4" id="trendingGrid">
+        <!-- Trending products will load here -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer style="background-color: white; padding: var(--space-2xl) 0; text-align: center; margin-top: var(--space-3xl);">
+    <div class="container">
+      <p style="color: var(--charcoal-light); font-size: var(--font-body-sm);">
+        © 2026 DermaMatch. Smart Skincare Matching Platform.
+      </p>
+    </div>
+  </footer>
+
+  <!-- Import JavaScript as Module -->
+</body>
+</html>
